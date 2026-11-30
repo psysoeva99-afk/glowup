@@ -257,7 +257,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .fsum{font-size:13.5px;line-height:1.45}
 .fbar{height:10px;border-radius:99px;background:var(--surface);overflow:hidden}
 .fbar i{display:block;height:100%;background:var(--olive);border-radius:99px}
-.fadd{display:grid;grid-template-columns:1fr 76px auto;gap:6px}
+.fadd{display:grid;grid-template-columns:1fr 62px 62px auto;gap:6px}
 .fadd input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--fg);min-width:0}
 .fadd button{border:0;border-radius:12px;padding:8px 12px;font-weight:700;background:var(--olive);color:#fff;cursor:pointer}
 .fcheck{background:var(--coral-soft,var(--soft));border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
@@ -281,6 +281,17 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .hm .mlab{grid-column:1/-1;font-size:12px;font-weight:700;margin-top:6px;color:var(--fg)}
 .hleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .hleg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.pgwd .pv{font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px;background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+.pgwd .pv.l1{background:#F7D8D3;color:var(--fg)}.pgwd .pv.l2{background:#F6E3B8;color:var(--fg)}.pgwd .pv.l3{background:#BFE3D9;color:var(--fg)}.pgwd .pv.l4{background:var(--teal);color:#fff}
+.pgwd[aria-pressed="true"] .d{background:var(--teal)}
+.pgdtop{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pgnorm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgnorm>div{background:var(--soft);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.pgnorm b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.pgnorm b small{font-size:13px;color:var(--muted);font-weight:600}
+.pgnorm span{font-size:12px;color:var(--muted)}
+.pgnorm .fbar{height:8px;background:var(--surface)}
+.pgmiss{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.pgmiss li{display:flex;gap:8px;align-items:baseline}.pgmiss li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;transform:translateY(-1px)}
 .pgtip{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.hb .ht i{transition:none}}
 </style>
@@ -557,6 +568,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   </section>
   <section class="view" id="v-progress" hidden="">
     <div><h1>Прогресс</h1><p class="sub">Насколько я следую расписанию: всё, что отмечено галочками</p></div>
+    <div class="row">
+      <div><h2>По дням</h2><p class="sub" id="pgWeekLab"></p></div>
+      <div class="weeknav"><button id="pgPrev" aria-label="Предыдущая неделя">‹</button><button id="pgNext" aria-label="Следующая неделя">›</button></div>
+    </div>
+    <div class="week" id="pgWeekStrip"></div>
+    <div class="card">
+      <div><h2 id="pgDayTitle"></h2></div>
+      <div id="pgDayBox" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+    <div><h2>За период</h2></div>
     <div class="chips" id="pgPer" role="group" aria-label="Период">
       <button class="chip" type="button" style="--c:var(--teal)" data-pper="7">7 дней</button>
       <button class="chip" type="button" style="--c:var(--teal)" data-pper="30">30 дней</button>
@@ -1259,6 +1280,14 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       {pre:1,slot:'wl',name:'½ Романо цезарь-ролла из Кофемании с половиной соуса',note:'по карточке блюда: целый ролл 300 г — 684 ккал, Б 50, Ж 51, У 10; половина — 342 ккал, минус ~50 ккал несъеденного соуса',k:290,p:24,f:20,c:5},
       {pre:1,slot:'wl',name:'Борщ из Кофемании без сметаны и сала, 400 г',note:'по карточке 745 ккал и 53 г жира — столько жира без сала и сметаны в борще не бывает; без них оценка ~300 ккал',k:300,p:25,f:12,c:30}]
   };
+  // норма белка: 56 кг × 1,6 г/кг ≈ 90 г (силовые 3 раза в неделю, дефицит калорий)
+  var PROT_GOAL=90;
+  function protEaten(key){
+    var fd=foodDay(key), r=state.food[key]||{}, log=flogFor(key), rp={}, p=0;
+    log.forEach(function(e){ if(e.slot) rp[e.slot]=1; p+=e.p||0 });
+    fd.meals.forEach(function(m){ if(r[m.id]&&!rp[m.id]) p+=sumD(m.fx.concat(m.ids))[1] });
+    return p;
+  }
   function flogFor(key){ return (FLOG[key]||[]).concat((state.flog&&state.flog[key])||[]) }
   function renderFood(){
     var key=iso(sel), fd=foodDay(key), r=state.food[key]||{}, h='', all=[];
@@ -1281,10 +1310,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('fMeals').innerHTML=h;
     var goal=1600, tot=Math.round(eaten[0]), lh='<h3>Дневник питания</h3>';
     if(log.length) lh+=log.map(function(e,i){ var own=!e.pre, idx=i-(FLOG[key]||[]).length;
-      return '<div class="fl"><div>'+esc(e.name)+(e.note?'<small>'+esc(e.note)+'</small>':'')+(e.p!=null?'<small>Б '+e.p+' · Ж '+e.f+' · У '+e.c+'</small>':'')+'</div><b>'+e.k+' ккал</b>'+(own?'<button type="button" data-fdel="'+idx+'" aria-label="Удалить запись">×</button>':'<span></span>')+'</div>' }).join('');
+      return '<div class="fl"><div>'+esc(e.name)+(e.note?'<small>'+esc(e.note)+'</small>':'')+(e.p!=null?'<small>Б '+e.p+(e.f!=null?' · Ж '+e.f+' · У '+e.c:' г')+'</small>':'')+'</div><b>'+e.k+' ккал</b>'+(own?'<button type="button" data-fdel="'+idx+'" aria-label="Удалить запись">×</button>':'<span></span>')+'</div>' }).join('');
     else lh+='<div class="fsum" style="color:var(--muted)">Отмечайте приёмы пищи галочками в меню выше или добавьте то, что съели не по плану.</div>';
-    lh+='<div class="fsum"><b>Съедено '+tot+' ккал</b> (белки '+Math.round(eaten[1])+' г) · по плану ещё '+Math.round(rest)+' · итог дня ≈ '+(tot+Math.round(rest))+' из '+goal+'</div><div class="fbar"><i style="width:'+Math.min(100,tot/goal*100)+'%"></i></div>';
-    lh+='<div class="fadd"><input id="flName" placeholder="Что съели" aria-label="Что съели"><input id="flK" type="number" inputmode="numeric" placeholder="ккал" aria-label="Калории"><button type="button" id="flAdd">+</button></div>';
+    lh+='<div class="fsum"><b>Съедено '+tot+' ккал</b> (белок '+Math.round(eaten[1])+' из '+PROT_GOAL+' г) · по плану ещё '+Math.round(rest)+' · итог дня ≈ '+(tot+Math.round(rest))+' из '+goal+'</div><div class="fbar"><i style="width:'+Math.min(100,tot/goal*100)+'%"></i></div>';
+    lh+='<div class="fadd"><input id="flName" placeholder="Что съели" aria-label="Что съели"><input id="flK" type="number" inputmode="numeric" placeholder="ккал" aria-label="Калории"><input id="flP" type="number" inputmode="numeric" placeholder="белок" aria-label="Белок, г"><button type="button" id="flAdd">+</button></div>';
     $('fLog').innerHTML=lh;
     var T=sumD(all);
     $('fTot').innerHTML=[['ккал',T[0]],['белки, г',T[1]],['жиры, г',T[2]],['углев., г',T[3]]].map(function(x){ return '<div><b>'+Math.round(x[1])+'</b>'+x[0]+'</div>' }).join('');
@@ -1299,19 +1328,44 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     {k:'ita',n:'Итальянский',d:'Duolingo, «Полиглот»',c:'var(--green)'},
     {k:'read',n:'Чтение',d:'книги в дороге',c:'var(--olive)'},
     {k:'food',n:'Питание',d:'приёмы пищи',c:'var(--amber)'},
+    {k:'prot',n:'Белок',d:'норма 90 г',c:'var(--brown)'},
     {k:'water',n:'Вода',d:'дневная норма',c:'var(--aqua)'},
     {k:'tasks',n:'Дела',d:'проект, дом',c:'var(--coral)'}];
   var PG_MAP={wk:'wk',st:'study',ph:'study',phc:'study',duo:'ita',it:'ita',rd:'read',tr:'read',prj:'tasks',clean:'tasks'};
   var PG_SKIP={free:1,bday:1};
   var pgPer='30';
-  function pgDay(key){ // {cat:[plan,done]} за день
+  function pgDay(key,miss){ // {cat:[plan,done]} за день; miss — массив для несделанного
     var d=parse(key), r=rec(key), o={};
     function addc(c,p,dn){ var x=o[c]||(o[c]=[0,0]); x[0]+=p; x[1]+=dn }
-    stepsFor(d.getDay(),key).forEach(function(s){ if(!s.id||PG_SKIP[s.id]) return; addc(PG_MAP[s.id]||'skin',1,r[s.id]?1:0) });
+    stepsFor(d.getDay(),key).forEach(function(s){ if(!s.id||PG_SKIP[s.id]) return; var c=PG_MAP[s.id]||'skin'; addc(c,1,r[s.id]?1:0); if(miss&&!r[s.id]) miss.push([c,s.t]) });
     if(key>=FOOD_START){ var fd=foodDay(key), fr=state.food[key]||{}, rp={}; flogFor(key).forEach(function(e){ if(e.slot) rp[e.slot]=1 });
-      fd.meals.forEach(function(m){ addc('food',1,(fr[m.id]||rp[m.id])?1:0) }) }
+      fd.meals.forEach(function(m){ var ok=fr[m.id]||rp[m.id]; addc('food',1,ok?1:0); if(miss&&!ok) miss.push(['food',m.name]) });
+      addc('prot',1,Math.min(1,protEaten(key)/PROT_GOAL)) }
     var g=waterGoal(key), w=state.water[key]||0; addc('water',1,Math.min(1,w/g));
     return o;
+  }
+  var pgSel=null, pgWeek=null;
+  function pgCatName(k){ for(var i=0;i<PG_CAT.length;i++) if(PG_CAT[i].k===k) return PG_CAT[i]; return PG_CAT[0] }
+  function renderPgDay(){
+    if(!$('pgWeekStrip')) return;
+    if(!pgSel){ pgSel=today; pgWeek=monday(today) }
+    var tk=iso(today), start=state.start||'2026-11-04', wh='';
+    for(var i=0;i<7;i++){ var d=add(pgWeek,i), k=iso(d), fut=k>tk||k<start, v=fut?null:pgPctDay(k), lv=v===null?'':(v>=0.9?4:v>=0.65?3:v>=0.35?2:v>0?1:0);
+      wh+='<button class="wd pgwd" type="button" data-pgsel="'+k+'" aria-pressed="'+(k===iso(pgSel))+'"'+(k===tk?' aria-current="date"':'')+'><span class="n">'+WDN[d.getDay()]+'</span><span class="d">'+d.getDate()+'</span><span class="pv l'+lv+'">'+(v===null?'—':Math.round(v*100)+'%')+'</span></button>' }
+    $('pgWeekStrip').innerHTML=wh;
+    var e=add(pgWeek,6); $('pgWeekLab').textContent=pgWeek.getDate()+' '+MSH[pgWeek.getMonth()]+' – '+e.getDate()+' '+MSH[e.getMonth()];
+    var key=iso(pgSel), box=$('pgDayBox');
+    $('pgDayTitle').textContent=pgSel.getDate()+' '+MONTHS[pgSel.getMonth()]+', '+WDFULL[pgSel.getDay()];
+    if(key>tk||key<start){ box.innerHTML='<p class="sub" style="margin:0">'+(key>tk?'Этот день ещё впереди.':'До старта плана.')+'</p>'; return }
+    var miss=[], o=pgDay(key,miss), v=pgAvg(o), pe=key>=FOOD_START?Math.round(protEaten(key)):null, wl=state.water[key]||0, wg=waterGoal(key);
+    var h='<div class="pgdtop"><div class="big" style="font-size:48px">'+Math.round(v*100)+'%</div><div class="sub" style="margin:0">'+(v>=0.999?'Всё сделано. Отличный день.':v>=0.8?'Сильный день.':key===tk?'День ещё идёт.':'Без самокритики: завтра новый день.')+'</div></div>';
+    h+='<div class="pgnorm"><div style="--c:var(--brown)"><b>'+(pe===null?'—':pe)+'<small> / '+PROT_GOAL+' г</small></b><span>белок</span><div class="fbar"><i style="width:'+(pe===null?0:Math.min(100,pe/PROT_GOAL*100))+'%;background:var(--brown)"></i></div></div>'+
+      '<div><b>'+fmtL(wl*250)+'<small> / '+fmtL(wg*250)+' л</small></b><span>вода</span><div class="fbar"><i style="width:'+Math.min(100,wl/wg*100)+'%;background:var(--aqua)"></i></div></div></div>';
+    h+='<div style="display:flex;flex-direction:column;gap:10px">'+PG_CAT.filter(function(c){ return o[c.k]&&o[c.k][0]&&c.k!=='prot'&&c.k!=='water' }).map(function(c){ var x=o[c.k], p=Math.round(x[1]/x[0]*100);
+      return '<div class="hb" style="--c:'+c.c+'"><div class="hl">'+c.n+'<small>'+Math.round(x[1])+' из '+x[0]+'</small></div><div class="ht"><i style="width:'+p+'%"></i></div><b>'+p+'%</b></div>' }).join('')+'</div>';
+    if(miss.length) h+='<div class="pgtip"><b>Не отмечено</b><ul class="pgmiss">'+miss.map(function(m){ return '<li style="--c:'+pgCatName(m[0]).c+'">'+esc(m[1])+'</li>' }).join('')+'</ul></div>';
+    h+='<div class="btns"><button class="btn" type="button" data-pday="'+key+'" style="border:0;cursor:pointer;background:var(--teal)">Открыть день в расписании</button></div>';
+    box.innerHTML=h;
   }
   function pgSum(days){ var tot={}, all=[0,0]; days.forEach(function(k){ var o=pgDay(k); Object.keys(o).forEach(function(c){ var x=tot[c]||(tot[c]=[0,0]); x[0]+=o[c][0]; x[1]+=o[c][1]; all[0]+=o[c][0]; all[1]+=o[c][1] }) }); return {cat:tot,all:all} }
   // общий % = среднее по сферам, чтобы десяток шагов ухода не перевешивал одну тренировку
@@ -1320,6 +1374,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function pgRange(from,to){ var r=[]; for(var d=parse(from); iso(d)<=to; d=add(d,1)) r.push(iso(d)); return r }
   function renderProgress(){
     if(!$('pgPct')) return;
+    renderPgDay();
     var tk=iso(today), start=state.start||'2026-11-04', from;
     if(tk<start){ $('pgPct').textContent='—'; $('pgSub').textContent='План начнётся '+parse(start).getDate()+' '+MONTHS[parse(start).getMonth()]; return }
     if(pgPer==='all') from=start; else { from=iso(add(today,-(+pgPer-1))); if(from<start) from=start }
@@ -1340,7 +1395,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('pgStreak').textContent=cur; $('pgBest').textContent=best; $('pgFull').textContent=full;
     // по сферам
     var rows=PG_CAT.filter(function(c){ return S.cat[c.k]&&S.cat[c.k][0] }).map(function(c){ var x=S.cat[c.k]; return {c:c,p:Math.round(x[1]/x[0]*100),x:x} });
-    $('pgBars').innerHTML=rows.map(function(r){ var x=r.x, cnt=r.c.k==='water'?(String(Math.round(x[1]*10)/10).replace('.',',')+' из '+x[0]+' дн.'):(Math.round(x[1])+' из '+x[0]);
+    $('pgBars').innerHTML=rows.map(function(r){ var x=r.x, cnt=(r.c.k==='water'||r.c.k==='prot')?(String(Math.round(x[1]*10)/10).replace('.',',')+' из '+x[0]+' дн.'):(Math.round(x[1])+' из '+x[0]);
       return '<div class="hb" style="--c:'+r.c.c+'"><div class="hl">'+r.c.n+'<small>'+cnt+'</small></div><div class="ht"><i style="width:'+r.p+'%"></i></div><b>'+r.p+'%</b></div>' }).join('');
     var tip='';
     if(rows.length>1){ var srt=rows.slice().sort(function(a,b){ return b.p-a.p }), hi=srt[0], lo=srt[srt.length-1];
@@ -1381,6 +1436,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   document.addEventListener('click',function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.dataset.view){ go(t.dataset.view); return }
+    if(t.dataset.pgsel){ pgSel=parse(t.dataset.pgsel); renderPgDay(); return }
+    if(t.id==='pgPrev'||t.id==='pgNext'){ var pn=t.id==='pgPrev'?-7:7; if(!pgWeek){ pgSel=today; pgWeek=monday(today) } pgWeek=add(pgWeek,pn); pgSel=add(pgSel,pn); renderPgDay(); return }
     if(t.dataset.pper){ pgPer=t.dataset.pper; renderProgress(); return }
     if(t.dataset.pday){ sel=parse(t.dataset.pday); weekStart=monday(sel); go('today'); all(); return }
     if(t.dataset.go){ var g=t.dataset.go; if(g==='food'){ go('today'); setTimeout(function(){ $('food').scrollIntoView({behavior:'smooth',block:'start'}) },50); return } if(g==='skin'||g==='art'||g==='fit'||g==='phil'||g==='ita'){ go('trackers'); setTimeout(function(){ $(g).scrollIntoView({behavior:'smooth',block:'start'}) },50) } else go(g); return }
@@ -1392,7 +1449,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(t.id==='prevW'||t.id==='nextW'){ var n=t.id==='prevW'?-7:7; weekStart=add(weekStart,n); sel=add(sel,n); all(); return }
     if(t.dataset.date){ sel=parse(t.dataset.date); renderWeek(); renderTimeline(); renderSkin(); renderWater(); renderFood(); return }
     if(t.dataset.itl){ var ik=t.dataset.itl, ir=state.checks[ik]||(state.checks[ik]={}); ir.it=!ir.it; if(!ir.it) delete ir.it; if(!Object.keys(ir).length) delete state.checks[ik]; all(); persist(); return }
-    if(t.id==='flAdd'){ var nm=$('flName').value.trim(), kc=parseInt($('flK').value,10); if(!nm||!(kc>0)) return; var fk2=iso(sel); state.flog=state.flog||{}; (state.flog[fk2]=state.flog[fk2]||[]).push({name:nm,k:kc}); renderFood(); persist(); return }
+    if(t.id==='flAdd'){ var nm=$('flName').value.trim(), kc=parseInt($('flK').value,10), pr=parseInt($('flP').value,10); if(!nm||!(kc>0)) return; var fk2=iso(sel), ne={name:nm,k:kc}; if(pr>=0) ne.p=pr; state.flog=state.flog||{}; (state.flog[fk2]=state.flog[fk2]||[]).push(ne); renderFood(); persist(); return }
     if(t.dataset.fdel!=null){ var fk3=iso(sel), arr=(state.flog||{})[fk3]||[]; arr.splice(+t.dataset.fdel,1); if(!arr.length&&state.flog) delete state.flog[fk3]; renderFood(); persist(); return }
     if(t.dataset.shift){ var fk=iso(sel); state.shift[fk]=t.dataset.shift; renderFood(); persist(); return }
     if(t.dataset.meal){ var mk=iso(sel), fr=state.food[mk]||(state.food[mk]={}); fr[t.dataset.meal]=!fr[t.dataset.meal]; if(!fr[t.dataset.meal]) delete fr[t.dataset.meal]; if(!Object.keys(fr).length) delete state.food[mk]; renderFood(); persist(); return }
