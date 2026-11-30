@@ -653,6 +653,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     walk:'<circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M8 12l3-4 3 2 3 1M11 8l-1 5"/>',
     eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
     heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
     book:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
     dumbbell:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
     brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',swim:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M3 12.5c2 0 2-1.5 4.5-1.5S10 12.5 12 12.5s2-1.5 4.5-1.5 2.5 1.5 4.5 1.5"/><circle cx="16" cy="6" r="2"/>'
@@ -885,7 +886,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function customDay(wd,key,o){
     var s=stepsBase(wd,key), at=s.findIndex(function(x){return x.part==='Вечер'});
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
-    var MIN_M=['m_clean','spf'], MIN_E=['e_clean','e_cream'];
+    var MIN_M=['m_clean','spf'], MIN_E=['diary','e_clean','e_cream'];
     if(o.away||o.travelMorning){ morning=[{part:'Утро · в поездке'}].concat(morning.filter(function(x){return MIN_M.indexOf(x.id)>=0})) }
     if(o.away||o.travelEve){ evening=[{part:'Вечер · в поездке'}].concat(evening.filter(function(x){return MIN_E.indexOf(x.id)>=0}).map(function(x){ var y=Object.assign({},x); if(y.id==='e_clean'){ y.time='перед сном'; y.t='Очищение'; y.hint='мицеллярная вода или гель, без масла' } return y })) }
     if(o.commute){ var ai=topicFor(key); mid.push({part:'Дорога на работу'},bookFirst({id:'rd',time:'метро',dur:50,t:'Гомбрих, «История искусства»',hint:(ai!==null&&ai>=0)?'глава к теме «'+TOPICS[ai][0]+'»':'читать по порядку',icon:'read',c:'var(--violet)'})) }
@@ -945,6 +946,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     else s.push({id:'patch',time:'',dur:15,t:"Патчи D'Alba",hint:'15–20 мин, пока завтракаете или собираетесь: против отёков',icon:'eye',c:'var(--lilac)'});
     s.push({id:'spf',time:'',dur:3,t:'SPF',hint:has('spf')?'последним шагом каждый день, зимой тоже. Если кожа сухая — до него тонкий слой Atoderm':'купить SPF первым делом! До этого ретинол и ниацинамид не начинать',icon:'sun',c:'var(--coral)'});
     s.push({part:'Вечер'});
+    s.push({id:'diary',time:'вечер',dur:15,t:'Дневник',hint:'15 минут от руки: как прошёл день, что получилось, что завтра сделать иначе',icon:'pen',c:'var(--navy)'});
     s.push({id:'e_clean',time:'дома',dur:5,t:'Очищение',hint:'смыть SPF и макияж, потом мягкий гель',icon:'moon',c:'var(--plum)'});
     s.push({id:'e_ess',time:'',dur:1,t:'Эссенция NUNKORO',icon:'drop',c:'var(--plum)'});
     if(a==='ret') s.push({id:'act',time:'',dur:2,t:'Celimax Retinol Shot',hint:'ретинол 0,1%: горошина на сухую кожу, вокруг глаз и у крыльев носа не наносить',icon:'flask',c:'var(--brown)'});
@@ -1360,8 +1362,9 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     {k:'food',n:'Питание',d:'приёмы пищи',c:'var(--amber)'},
     {k:'prot',n:'Белок',d:'норма 90 г',c:'var(--brown)'},
     {k:'water',n:'Вода',d:'дневная норма',c:'var(--aqua)'},
+    {k:'diary',n:'Дневник',d:'15 минут в день',c:'var(--navy)'},
     {k:'tasks',n:'Дела',d:'проект, дом',c:'var(--coral)'}];
-  var PG_MAP={wk:'wk',st:'study',ph:'study',phc:'study',duo:'ita',it:'ita',rd:'read',tr:'read',prj:'tasks',clean:'tasks'};
+  var PG_MAP={diary:'diary',wk:'wk',st:'study',ph:'study',phc:'study',duo:'ita',it:'ita',rd:'read',tr:'read',prj:'tasks',clean:'tasks'};
   var PG_SKIP={free:1,bday:1};
   var pgPer='30';
   function pgDay(key,miss){ // {cat:[plan,done]} за день; miss — массив для несделанного
