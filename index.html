@@ -292,6 +292,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .pgnorm .fbar{height:8px;background:var(--surface)}
 .pgmiss{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
 .pgmiss li{display:flex;gap:8px;align-items:baseline}.pgmiss li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;transform:translateY(-1px)}
+.shiftc{flex-direction:row;align-items:center;gap:14px;padding:14px 16px}
+.shiftc .si{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
+.shiftc .si svg{width:24px;height:24px}
+.shiftc .sx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.shiftc .sl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.shiftc .st{font-size:22px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.shiftc .sn{font-size:13.5px;color:var(--fg)}
+.shiftc .sm{font-size:11.5px;color:var(--muted)}
+.shiftc .sr{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--muted);flex:none;display:grid;place-items:center}
+.shiftc .sr svg{width:16px;height:16px}
 .pgtip{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.hb .ht i{transition:none}}
 </style>
@@ -303,6 +313,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <div class="weeknav"><button id="prevW" aria-label="Предыдущая неделя">‹</button><button id="nextW" aria-label="Следующая неделя">›</button></div>
     </div>
     <div class="week" id="week"></div>
+    <div class="card shiftc" id="shiftCard"></div>
     <div class="quick">
       <button class="qb" data-go="skin"><span class="c" style="background:var(--green)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg></span><span>Дневник<br>кожи</span></button>
       <button class="qb" data-go="food"><span class="c" style="background:var(--olive)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"></path><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"></path></svg></span><span>Питание</span></button>
@@ -759,11 +770,11 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   // рабочие дни: пн–пт (график плавающий, поэтому в будни шаги привязаны к якорям: метро, обед, дом)
   var WORKDAYS=[1,2,3,4,5];
-  function isWork(wd){ return WORKDAYS.indexOf(wd)>=0 }
+  function isWork(wd,key){ if(key&&!DAYS[key]&&(state.shift[key]||schedOf(key))) return shiftOf(key)!=='off'; return WORKDAYS.indexOf(wd)>=0 }
   function philStep(wd,key){
     var ti=philFor(key); if(ti===null||ti===-1) return null;
     var name='Тема '+(ti+1)+': '+PHIL[ti][0];
-    if(isWork(wd)&&wd!==5) return {id:'ph',time:'метро',dur:50,t:'Философия: лекция',hint:name+' · смотреть или слушать по дороге домой',icon:'book',c:'var(--amber)',tall:true};
+    if(isWork(wd,key)&&wd!==5) return {id:'ph',time:'метро',dur:50,t:'Философия: лекция',hint:name+' · смотреть или слушать по дороге домой',icon:'book',c:'var(--amber)',tall:true};
     return null;
   }
   // ---------- распределение занятий по неделе ----------
@@ -819,7 +830,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function itaDates(){ if(ITAD) return ITAD; var r=[], m=monday(parse(ITA_FROM)), g=0; while(r.length<ITA_N&&g<60){ var p=weekPlan(iso(m)); Object.keys(p).sort().forEach(function(k){ if(p[k].indexOf('it')>=0&&r.length<ITA_N) r.push(k) }); m=add(m,7); g++ } ITAD=r; return r }
   function duoStep(wd,key){
     if(!key||key<DUO_FROM) return null;
-    if(isWork(wd)&&!DAYS[key]) return {id:'duo',time:'метро',dur:10,t:'Duolingo: итальянский',hint:'последние 10 минут дороги домой: 1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
+    if(isWork(wd,key)&&!DAYS[key]) return {id:'duo',time:'метро',dur:10,t:'Duolingo: итальянский',hint:'последние 10 минут дороги домой: 1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
     return {id:'duo',time:'днём',dur:10,t:'Duolingo: итальянский',hint:'1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
   }
   function itaStep(wd,key){
@@ -836,7 +847,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function bookFirst(st){ if(state.reading.yusupovDone) return st; return Object.assign({},st,{t:CURRENT_BOOK.t,hint:CURRENT_BOOK.hint,c:'var(--olive)'}) }
   function readStep(wd,key){ var r=readStepBase(wd,key); return r?bookFirst(r):r }
   function readStepBase(wd,key){
-    if(!isWork(wd)) return null;
+    if(!isWork(wd,key)) return null;
     if(wd===1||wd===3||wd===5){
       var ai=topicFor(key);
       return {id:'rd',time:'метро',dur:50,t:'Гомбрих, «История искусства»',hint:(ai!==null&&ai>=0)?'глава к теме «'+TOPICS[ai][0]+'»':'читать по порядку',icon:'read',c:'var(--violet)'};
@@ -911,9 +922,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
     var wk=workoutStep(wd,key), ph=philStep(wd,key), st=studyStep(wd,key), rd=readStep(wd,key), duo=duoStep(wd,key), it=itaStep(wd,key), phc=philHomeStep(wd,key);
     var studies=[st,phc,it].filter(Boolean).sort(function(a,b){ return a.time<b.time?-1:1 });
-    if(isWork(wd)){
+    if(wk&&effWorkout(key)&&WT[effWorkout(key).type].gym&&gymBlocked(key)) wk=Object.assign({},wk,{time:'вечер',t:'Дома вместо зала',hint:'смена '+schedOf(key).t+': зал открыт 9–17, сегодня не успеть. Домашняя тренировка 1 или пилатес',icon:'home',c:'var(--green)'});
+    if(isWork(wd,key)){
       if(rd) mid.push({part:'Дорога на работу'},rd);
-      var gymWk=wk&&WT[effWorkout(key).type].gym&&shiftOf(key)!=='off';
+      var gymWk=wk&&WT[effWorkout(key).type].gym&&shiftOf(key)!=='off'&&!gymBlocked(key);
       if(gymWk&&shiftOf(key)==='e') mid.unshift({part:'Зал до смены'},wk);
       else if(gymWk) mid.push({part:'Зал после смены'},wk);
       if(ph||duo){ mid.push({part:'Дорога домой'}); if(ph) mid.push(ph); if(duo) mid.push(duo) }
@@ -992,7 +1004,49 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('dateSub').textContent=WDFULL[sel.getDay()]+(DAYS[iso(sel)]?' · '+DAYS[iso(sel)].label:'')+' · уход: '+['неделя 1, база','вводим ретинол','полная схема','схема с Angiopharm'][phaseOf(iso(sel))];
   }
 
+  function renderShift(){
+    var box=$('shiftCard'); if(!box) return;
+    var key=iso(sel), sc=schedOf(key), man=state.shift[key], o=DAYS[key], c, big, note='', lab='Смена';
+    if(man&&!(sc&&((man==='off')===!sc.t))){ big=man==='off'?'Выходной':SHN[man].replace('Смена ',''); note='выбрано вручную в «Питании»'; }
+    else if(sc&&sc.t){ big=sc.t; note=sc.note }
+    else if(sc){ big=sc.note?'Без смены':'Выходной'; note=sc.note }
+    else if(o){ big=o.label.charAt(0).toUpperCase()+o.label.slice(1); lab='День' }
+    else { big='нет в графике'; note='эта неделя ещё не заполнена в таблице' }
+    var off=/Выходной|Без смены|нет в графике/.test(big); c=off?'var(--green)':(shiftOf(key)==='e'?'var(--navy)':'var(--amber)');
+    var at=state.wschedAt?new Date(state.wschedAt):null;
+    box.style.setProperty('--c',c);
+    box.innerHTML='<div class="si">'+svg(off?'heart':'brief')+'</div><div class="sx"><span class="sl">'+lab+'</span><span class="st">'+esc(big)+'</span>'+(note?'<span class="sn">'+esc(note)+'</span>':'')+
+      '<span class="sm">'+(wsLoading?'обновляю график…':at?'график из таблицы · обновлён '+at.getDate()+' '+MSH[at.getMonth()]+', '+String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0'):'график из таблицы · снимок 30 ноя')+'</span></div>'+
+      '<button class="sr" type="button" id="wsReload" aria-label="Обновить график из таблицы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
+  }
+  var wsLoading=false;
+  function wsYear(d,m){ var y=today.getFullYear(), best=y, bd=1e9; [y-1,y,y+1].forEach(function(yy){ var df=Math.abs(new Date(yy,m-1,d)-today); if(df<bd){ bd=df; best=yy } }); return best }
+  function wsCell(c){ if(!c) return ''; if(c.f!=null) return String(c.f); if(c.v==null) return ''; var v=String(c.v), m=v.match(/^Date\((\d+),(\d+),(\d+)/); if(m) return ('0'+m[3]).slice(-2)+'.'+('0'+(+m[2]+1)).slice(-2); return v }
+  function wsParse(rows){
+    var out={}, dates=null, n=0;
+    rows.forEach(function(r){
+      var cs=(r.c||[]).map(wsCell), ds=[], cnt=0;
+      for(var i=1;i<=7;i++){ var m=(cs[i]||'').trim().match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$/); if(m){ cnt++; var y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):wsYear(+m[1],+m[2]); ds.push(iso(new Date(y,+m[2]-1,+m[1]))) } else ds.push(null) }
+      if(cnt>=5){ dates=ds; return }
+      if(dates&&(cs[0]||'').replace(/\s+/g,' ').trim().indexOf(WS_NAME)===0){ for(var j=0;j<7;j++) if(dates[j]){ out[dates[j]]=(cs[j+1]||'').trim(); n++ } }
+    });
+    return n?out:null;
+  }
+  function loadSchedule(){
+    if(wsLoading) return; wsLoading=true; renderShift();
+    var cb='__glowShift'+Date.now(), sc=document.createElement('script'), done=false;
+    function fin(ok){ if(done) return; done=true; wsLoading=false; try{ delete window[cb] }catch(e){ window[cb]=undefined } sc.remove(); if(!ok) msg('График не загрузился: нет интернета или таблица закрыта. Показываю последний сохранённый.'); renderShift() }
+    window[cb]=function(resp){
+      try{ var w=wsParse(resp.table.rows);
+        if(w){ state.wsched=Object.assign({},state.wsched||{},w); state.wschedAt=Date.now(); WPLAN={}; ITAD=null; persist(); all(); fin(true) } else fin(false) }
+      catch(e){ fin(false) }
+    };
+    sc.src='https://docs.google.com/spreadsheets/d/'+WS_ID+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&headers=0&sheet='+encodeURIComponent(WS_SHEET)+'&_='+Date.now();
+    sc.onerror=function(){ fin(false) }; setTimeout(function(){ fin(false) },15000);
+    document.head.appendChild(sc);
+  }
   function renderTimeline(){
+    renderShift();
     var key=iso(sel), r=rec(key), box=$('timeline'), html='', tot=0, done=0;
     stepsFor(sel.getDay(),key).forEach(function(s){
       if(s.part){ html+='<div class="part">'+s.part+'</div>'; return }
@@ -1269,10 +1323,31 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     off:[['ob','10:00','Завтрак дома',['bread','capp']],['ol','14:00','Обед дома'],['od','19:00','Ужин дома'],['osn','','Перекус']]
   };
   var SHN={m:'Смена 7–15',e:'Смена 15–23',off:'Выходной'};
+  // ---------- график смен из Google-таблицы «Менеджеры Данила», лист «Расписание», строка «Сысоева Полина» ----------
+  var WS_ID='1UbetaIQEkKbRWWJmgCTt3ARp8asv_tcUl79eKaDUgQU', WS_SHEET='Расписание', WS_NAME='Сысоева Полина';
+  var WS_URL='https://docs.google.com/spreadsheets/d/'+WS_ID+'/edit';
+  // снимок на 30.11.2026 — на случай, если таблица не загрузится
+  var WS_BASE={'2026-11-01':'15-23','2026-11-02':'','2026-11-03':'7-15','2026-11-04':'15-23','2026-11-05':'','2026-11-06':'7-15','2026-11-07':'7-15','2026-11-08':'',
+    '2026-11-09':'','2026-11-10':'','2026-11-11':'15-23','2026-11-12':'10-18','2026-11-13':'10-18','2026-11-14':'15-23','2026-11-15':'15-23',
+    '2026-11-16':'','2026-11-17':'7-15','2026-11-18':'10-18','2026-11-19':'15-23','2026-11-20':'12-20','2026-11-21':'15-23','2026-11-22':'',
+    '2026-11-23':'','2026-11-24':'7-15','2026-11-25':'7-15','2026-11-26':'7-15','2026-11-27':'8-16 Весна','2026-11-28':'15-23','2026-11-29':'',
+    '2026-11-30':'12 собрание','2026-12-01':'7-15','2026-12-02':'','2026-12-03':'15-23','2026-12-04':'10-18','2026-12-05':'10-18','2026-12-06':'7-15'};
+  function wsRaw(key){ var w=state.wsched||{}; if(key in w) return w[key]; if(key in WS_BASE) return WS_BASE[key]; return null }
+  function schedOf(key){ // null — дня нет в графике; {t:'7:00–15:00', a:7, b:15, note:''}
+    var raw=wsRaw(key); if(raw===null) return null;
+    raw=String(raw).replace(/\s+/g,' ').trim();
+    var m=raw.match(/(\d{1,2})(?:[:.](\d\d))?\s*[-–—]\s*(\d{1,2})(?:[:.](\d\d))?/);
+    if(!m) return {t:'',note:raw};
+    var a=+m[1]+(m[2]?+m[2]/60:0), b=+m[3]+(m[4]?+m[4]/60:0);
+    function hm(h,mm){ return h+':'+(mm||'00') }
+    return {t:hm(m[1],m[2])+'–'+hm(m[3],m[4]),a:a,b:b,note:raw.replace(m[0],'').trim()};
+  }
+  function gymBlocked(key){ var sc=schedOf(key); return !!(sc&&sc.t&&!state.shift[key]&&sc.a<11&&sc.b>17) } // зал 9–17: ни до, ни после
   function shiftOf(key){
     if(state.shift[key]) return state.shift[key];
     var o=DAYS[key], wd=parse(key).getDay();
     if(o){ if(/7–15/.test(o.label)) return 'm'; if(/15–23/.test(o.label)) return 'e'; return 'off' }
+    var sc=schedOf(key); if(sc) return sc.t?(sc.a>=12?'e':'m'):'off';
     return (wd===0||wd===6)?'off':'m';
   }
   function foodDay(key){
@@ -1470,6 +1545,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   document.addEventListener('click',function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.dataset.view){ go(t.dataset.view); return }
+    if(t.id==='wsReload'){ loadSchedule(); return }
     if(t.dataset.fdsel){ sel=parse(t.dataset.fdsel); renderWeek(); renderTimeline(); renderSkin(); renderWater(); renderFood(); return }
     if(t.id==='fdPrev'||t.id==='fdNext'){ var fn=t.id==='fdPrev'?-7:7; weekStart=add(weekStart,fn); sel=add(sel,fn); all(); return }
     if(t.dataset.pgsel){ pgSel=parse(t.dataset.pgsel); renderPgDay(); return }
@@ -1502,6 +1578,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   setView(location.hash.slice(1)); all();
 
   try{ var s0=JSON.parse(localStorage.getItem(LS)||'null'); if(s0&&s0.checks){ state=s0; state.bought=state.bought||{}; state.skin=state.skin||{}; state.start=state.start||'2026-11-04'; state.study=state.study||{}; state.water=state.water||{}; state.phil=state.phil||{}; state.reading=state.reading||{}; state.cycle=state.cycle||null; state.food=state.food||{}; state.shift=state.shift||{}; all() } }catch(e){}
+  loadSchedule();
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&(!state.wschedAt||Date.now()-state.wschedAt>30*60000)) loadSchedule() });
 
   // резервная копия
   $('exportBtn').addEventListener('click',function(){
