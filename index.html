@@ -434,22 +434,23 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <div class="gcard" style="--c:var(--yellow)"><h3>Утро · 5–10 минут</h3><ol>
         <li><b>Умывание</b> мягким гелем.</li>
         <li><b>Эссенция NUNKORO</b>.</li>
-        <li><b>Anua ниацинамид + TXA</b>; с 26 ноября по вт и сб вместо него <b>VT Vita-Light Reedle Shot</b>.</li>
+        <li><b>Сыворотка</b>: пн, ср, пт — <b>Angiopharm Drainage Serum</b>; вт и сб — <b>VT Vita-Light Reedle Shot</b>; чт и вс — <b>Anua ниацинамид + TXA</b>.</li>
         <li><b>Round Lab Birch Juice</b>.</li>
-        <li><b>Патчи D'Alba</b> на 15–20 минут, пока собираетесь.</li>
+        <li><b>Патчи D'Alba</b> на 15–20 минут, пока собираетесь; в воскресенье вместо них <b>Angiopharm Drainage Mask</b> на 15 минут.</li>
         <li><b>SPF</b> последним шагом. Если кожа сухая, до него тонкий слой Atoderm.</li></ol></div>
       <div class="gcard" style="--c:var(--lilac)"><h3>Вечер · 5–10 минут</h3><ol>
         <li><b>Очищение</b>: смыть SPF и макияж.</li>
         <li><b>Эссенция NUNKORO</b>.</li>
-        <li><b>Актив по графику</b>: Celimax (пн, ср), с 26 ноября ещё маска VT Cica Reti-A (пт) и VT Collagen Reedle Shot (чт).</li>
+        <li><b>Актив по графику</b>: вс — пилинг Angiopharm, пн — отдых, вт — Celimax, ср — бакучиол, чт — VT Collagen Reedle, пт — маска Reti-A, сб — витаминная маска Angiopharm.</li>
         <li><b>Round Lab Birch Juice</b> (кроме вечеров ретинола).</li>
-        <li><b>Крем</b>: Bioderma Atoderm; по вт и сб — By Wishtrend с бакучиолом.</li></ol></div>
+        <li><b>Крем</b>: Bioderma Atoderm; по средам — By Wishtrend с бакучиолом.</li></ol></div>
       <div class="gcard" style="--c:var(--pink)"><h3>Как вводить средства</h3><ul>
         <li><b>5–11 ноября: база.</b> Очищение, эссенция, Anua, берёзовый сок, патчи, Atoderm. Кожа привыкает, барьер восстанавливается.</li>
         <li><b>12–25 ноября: ретинол.</b> Celimax 0,1% в пн и ср, бакучиол во вт и сб.</li>
         <li><b>С 26 ноября: полная схема.</b> Плюс маска Reti-A в пт, Collagen Reedle в чт, Vita-Light утром во вт и сб.</li>
+        <li><b>С 1 декабря: Angiopharm.</b> Пилинг раз в неделю в воскресенье, после него понедельник без активов. Celimax переезжает на вторник, бакучиол на среду. Первый пилинг 6 декабря, до этого тест за ухом.</li>
         <li><b>Новое средство — сначала тест:</b> капля за ухом или на линии челюсти на сутки.</li>
-        <li><b>Не смешивать в один вечер</b> ретинол, маску Reti-A и микроиглы VT. Если кожа покраснела или щиплет, 2–3 дня только Atoderm, потом продолжить.</li>
+        <li><b>Не смешивать в один вечер</b> ретинол, маску Reti-A, микроиглы VT и пилинг. В неделю с раздражением пилинг пропустить. Если кожа покраснела или щиплет, 2–3 дня только Atoderm, потом продолжить.</li>
         <li><b>Без SPF</b> ретинол, ниацинамид и микроиглы не начинать.</li></ul></div>
     </div>
     <div class="tbl"><table>
@@ -755,14 +756,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   // день недели: 0=вс … 6=сб
   var MC=[1,2,3,4,5], LED=[1,3,5,6];
   // уход по средствам, которые уже есть; новые активы вводятся по неделям
-  var PH1='2026-11-12', PH2='2026-11-26';
-  function phaseOf(key){ key=key||iso(today); return key<PH1?0:(key<PH2?1:2) }
+  var PH1='2026-11-12', PH2='2026-11-26', PH3='2026-12-01';
+  function phaseOf(key){ key=key||iso(today); return key<PH1?0:(key<PH2?1:(key<PH3?2:3)) }
   // приборы, которые уже есть: Coolboxbeauty (микротоки) и LED-маска с маркетплейса
   var OWNED={bear:1,led:1};
   function has(id){ return !!(OWNED[id]||state.bought[id]) }
   // вечерний актив: ret — Celimax, mask — VT Cica Reti-A, reedle — VT Collagen, bak — крем с бакучиолом
   function eveAct(wd,ph){
     if(ph===0) return null;
+    // с 1 декабря: вс пилинг, пн отдых, вт Celimax, ср бакучиол, чт VT Collagen, пт Reti-A, сб витаминная маска
+    if(ph>=3) return [ 'peel',null,'ret','bak','reedle','mask','vmask' ][wd];
     if(wd===1||wd===3) return 'ret';
     if(wd===2||wd===6) return 'bak';
     if(ph>=2&&wd===5) return 'mask';
@@ -770,6 +773,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     return null;
   }
   function amVita(wd,ph){ return ph>=2&&(wd===2||wd===6) }
+  // дренажная сыворотка Angiopharm: утром пн, ср, пт вместо Anua (в обеих ниацинамид — по одной за утро)
+  function amDrain(wd,ph){ return ph>=3&&(wd===1||wd===3||wd===5) }
   var ACTN={ret:['Ретинол','горошина на всё лицо, вокруг глаз не наносить'],hyd:['Увлажняющая сыворотка','день без активов'],acid:['Кислоты','тонер AHA/BHA/PHA, ретинол сегодня не нужен']};
   // особые дни (график на конкретные даты)
   var DAYS={
@@ -835,9 +840,11 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(has('bear')&&MC.indexOf(wd)>=0) s.push({id:'mc',time:'',dur:5,t:'Микротоки Coolboxbeauty',hint:'3–5 мин на алоэ-геле, снизу вверх и от центра к ушам; потом гель смыть',icon:'bolt',c:'var(--navy)',tall:true});
     s.push({id:'ess',time:'',dur:1,t:'Эссенция NUNKORO',hint:'немного в ладони и вбить в лицо',icon:'drop',c:'var(--plum)'});
     if(amVita(wd,ph)) s.push({id:'vitc',time:'',dur:2,t:'VT Vita-Light Reedle Shot',hint:'витамин C с микроиглами: тонкий слой, лёгкое покалывание — это нормально',icon:'citrus',c:'var(--yellow)'});
+    else if(amDrain(wd,ph)) s.push({id:'vitc',time:'',dur:1,t:'Angiopharm Drainage Serum',hint:'2–3 капли после микротоков: кофеин и троксерутин против отёков. В ней тоже ниацинамид, поэтому Anua сегодня не нужна',icon:'citrus',c:'var(--yellow)'});
     else s.push({id:'vitc',time:'',dur:1,t:'Anua ниацинамид 10% + TXA',hint:'2–3 капли: тон, поры, следы постакне',icon:'citrus',c:'var(--yellow)'});
     s.push({id:'birch',time:'',dur:1,t:'Round Lab Birch Juice',hint:'увлажнение',icon:'drop',c:'var(--aqua)'});
-    s.push({id:'patch',time:'',dur:15,t:"Патчи D'Alba",hint:'15–20 мин, пока завтракаете или собираетесь: против отёков',icon:'eye',c:'var(--lilac)'});
+    if(ph>=3&&wd===0) s.push({id:'drm',time:'',dur:15,t:'Angiopharm Drainage Mask',hint:'вместо патчей: на всё лицо 15 мин, потом смыть. Хорошо после короткого сна или солёного ужина',icon:'mask',c:'var(--blue)',tall:true});
+    else s.push({id:'patch',time:'',dur:15,t:"Патчи D'Alba",hint:'15–20 мин, пока завтракаете или собираетесь: против отёков',icon:'eye',c:'var(--lilac)'});
     s.push({id:'spf',time:'',dur:3,t:'SPF',hint:has('spf')?'последним шагом каждый день, зимой тоже. Если кожа сухая — до него тонкий слой Atoderm':'купить SPF первым делом! До этого ретинол и ниацинамид не начинать',icon:'sun',c:'var(--coral)'});
     s.push({part:'Вечер'});
     s.push({id:'e_clean',time:'дома',dur:5,t:'Очищение',hint:'смыть SPF и макияж, потом мягкий гель',icon:'moon',c:'var(--plum)'});
@@ -845,10 +852,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     s.push({id:'e_ess',time:'',dur:1,t:'Эссенция NUNKORO',icon:'drop',c:'var(--plum)'});
     if(a==='ret') s.push({id:'act',time:'',dur:2,t:'Celimax Retinol Shot',hint:'ретинол 0,1%: горошина на сухую кожу, вокруг глаз и у крыльев носа не наносить',icon:'flask',c:'var(--brown)'});
     if(a==='mask') s.push({id:'act',time:'',dur:20,t:'Маска VT Cica Reti-A',hint:'это ретиноид: 15–20 мин, остатки вбить. Celimax сегодня не нужен',icon:'mask',c:'var(--brown)',tall:true});
+    if(a==='peel') s.push({id:'peel',time:'',dur:10,t:'Angiopharm Weekend Peeling',hint:'миндальная + пировиноградная кислоты 5%: на сухую кожу, обходя глаза и губы, 5 мин в первый раз, потом до 10, смыть. Пощипывание — норма, жжение — сразу смыть',icon:'flask',c:'var(--violet)'});
+    if(a==='vmask') s.push({id:'vmask',time:'',dur:20,t:'Angiopharm Antioxidant Vitamin Mask',hint:'витамины A, E, C и овсяный бета-глюкан: 15–20 мин, остатки смыть или вбить. Других активов сегодня нет',icon:'mask',c:'var(--brown)',tall:true});
     if(a==='reedle') s.push({id:'act',time:'',dur:2,t:'VT Collagen Reedle Shot',hint:'микроиглы: тонкий слой. Сильно щиплет или краснеет — смыть',icon:'flask',c:'var(--brown)'});
     if(a!=='ret') s.push({id:'e_birch',time:'',dur:1,t:'Round Lab Birch Juice',icon:'drop',c:'var(--aqua)'});
     if(a==='bak') s.push({id:'e_cream',time:'',dur:2,t:'By Wishtrend бакучиол',hint:'ночной крем: мягкая альтернатива ретинолу',icon:'jar',c:'var(--green)'});
-    else s.push({id:'e_cream',time:'',dur:2,t:'Bioderma Atoderm',hint:a==='ret'?'через 10–15 мин после ретинола':'бальзам для барьера: против сухости и шелушения',icon:'jar',c:'var(--green)'});
+    else s.push({id:'e_cream',time:'',dur:2,t:'Bioderma Atoderm',hint:a==='ret'?'через 10–15 мин после ретинола':a==='peel'?'после пилинга обязательно, слой погуще':(ph>=3&&wd===1)?'вечер восстановления после пилинга: только крем':'бальзам для барьера: против сухости и шелушения',icon:'jar',c:'var(--green)'});
     return s;
   }
 
@@ -881,7 +890,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     }
     $('dateTitle').innerHTML=sel.getDate()+'. '+MONTHS[sel.getMonth()]+' <span class="acc">'+sel.getFullYear()+'</span>';
     var dn=Math.round((sel-parse(state.start))/864e5)+1;
-    $('dateSub').textContent=WDFULL[sel.getDay()]+(DAYS[iso(sel)]?' · '+DAYS[iso(sel)].label:'')+' · уход: '+['неделя 1, база','вводим ретинол','полная схема'][phaseOf(iso(sel))];
+    $('dateSub').textContent=WDFULL[sel.getDay()]+(DAYS[iso(sel)]?' · '+DAYS[iso(sel)].label:'')+' · уход: '+['неделя 1, база','вводим ретинол','полная схема','схема с Angiopharm'][phaseOf(iso(sel))];
   }
 
   function renderTimeline(){
@@ -1075,8 +1084,12 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       {owned:1,name:'Anua ниацинамид 10% + TXA 4%',why:'Утром: тон, поры, следы постакне.'},
       {owned:1,name:'Round Lab Birch Juice',why:'Увлажняющая сыворотка.'},
       {owned:1,name:'Bioderma Atoderm Intensive',why:'Основной крем вечером, барьер и сухость. Заменяет крем с церамидами.'},
-      {owned:1,name:'Celimax Retinol Shot 0,1%',why:'Ретинол для старта. Заменяет сыворотку с ретинолом из списка.'},
-      {owned:1,name:'By Wishtrend бакучиол',why:'Ночной крем по вт и сб.'},
+      {owned:1,name:'Celimax Retinol Shot 0,1%',why:'Ретинол, с 1 декабря по вторникам.'},
+      {owned:1,name:'By Wishtrend бакучиол',why:'Ночной крем по средам.'},
+      {owned:1,name:'Angiopharm Weekend Peeling pH 3–3,5',why:'Миндальная и пировиноградная кислоты по 5%: воскресенье вечером, раз в неделю.'},
+      {owned:1,name:'Angiopharm Drainage Serum',why:'Утром пн, ср, пт вместо Anua: против отёков.'},
+      {owned:1,name:'Angiopharm Drainage Mask',why:'Воскресенье утром вместо патчей.'},
+      {owned:1,name:'Angiopharm Antioxidant Vitamin Mask',why:'Субботний вечер, единственный актив дня.'},
       {owned:1,name:'VT Cica Reti-A, маски',why:'Ретиноид, по пятницам с 26 ноября.'},
       {owned:1,name:'VT Collagen Reedle Shot',why:'Микроиглы, по четвергам с 26 ноября.'},
       {owned:1,name:'VT Vita-Light Reedle Shot',why:'Витамин C с микроиглами, утром вт и сб с 26 ноября.'},
@@ -1134,9 +1147,9 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   function renderPlan(){
     var order=[1,2,3,4,5,6,0], h='';
-    h+='<tr><td>Утро</td>'+order.map(function(w){return '<td>'+(amVita(w,2)?'VT C':'Anua')+'</td>'}).join('')+'</tr>';
-    var sh={ret:'Celimax',mask:'маска Reti-A',reedle:'VT Collagen',bak:'бакучиол'};
-    [[1,'нед. 2–3'],[2,'с 26 нояб']].forEach(function(r){ h+='<tr><td>Вечер, '+r[1]+'</td>'+order.map(function(w){var a=eveAct(w,r[0]);return '<td>'+(a?sh[a]:'Atoderm')+'</td>'}).join('')+'</tr>' });
+    h+='<tr><td>Утро</td>'+order.map(function(w){return '<td>'+(amVita(w,3)?'VT C':amDrain(w,3)?'Drainage Serum':'Anua')+(w===0?' + Drainage Mask':'')+'</td>'}).join('')+'</tr>';
+    var sh={ret:'Celimax',mask:'маска Reti-A',reedle:'VT Collagen',bak:'бакучиол',peel:'пилинг Angiopharm',vmask:'витаминная маска'};
+    [[3,'с 1 дек']].forEach(function(r){ h+='<tr><td>Вечер, '+r[1]+'</td>'+order.map(function(w){var a=eveAct(w,r[0]);return '<td>'+(a?sh[a]:'Atoderm')+'</td>'}).join('')+'</tr>' });
     $('plan').innerHTML=h;
   }
 
