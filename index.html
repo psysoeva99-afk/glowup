@@ -686,7 +686,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   // ---------- распределение занятий по неделе ----------
   // дома за неделю: история искусства (90 мин), конспект философии (45 мин), 2 урока «Полиглота» (45 мин).
-  // Ставим их в дни без тренировки, по одному в день; только если свободных дней не хватает — в день тренировки.
+  // По одному в день. С 1 декабря в день зала тоже один урок (короткий), остальное — в свободные дни.
   var WPLAN={};
   function special(key){ var o=DAYS[key]; return !!o }
   function weekPlan(mon){
@@ -695,15 +695,21 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     var ok=days.filter(function(k){ return !special(k) });
     var free=ok.filter(function(k){ return workoutFor(k)===null });
     var busy=ok.filter(function(k){ return workoutFor(k)!==null });
+    function isGymDay(k){ var e=effWorkout(k); return !!(e&&WT[e.type].gym) }
     var wdOf=function(k){ return parse(k).getDay() };
     function pick(cands,pref){ // pref: порядок дней недели по желательности
       var c=cands.filter(function(k){ return p[k].length===0 });
       c.sort(function(a,b){ return pref.indexOf(wdOf(a))-pref.indexOf(wdOf(b)) });
       return c[0]||null;
     }
+    // с 1 декабря: в день зала — один урок; короткие (философия, «Полиглот») идут туда первыми,
+    // история искусства (90 мин) — в свободный день, лучше выходной
+    var gymMode=days[6]>=WK_FIXED;
+    var gym=gymMode?busy.filter(isGymDay):[];
+    if(gymMode) busy=busy.filter(function(k){ return !isGymDay(k) });
     function place(id,okDay,prefFree,prefBusy){
-      var cf=free.filter(okDay), cb=busy.filter(okDay);
-      var k=pick(cf,prefFree)||pick(cb,prefBusy);
+      var cf=free.filter(okDay), cb=busy.filter(okDay), cg=gym.filter(okDay);
+      var k=id==='st'?(pick(cf,prefFree)||pick(cg,prefBusy)||pick(cb,prefBusy)):(pick(cg,[1,3,5,6,0,2,4])||pick(cf,prefFree)||pick(cb,prefBusy));
       if(!k){ var all=cf.concat(cb).filter(function(x){ return wdOf(x)===6||wdOf(x)===0 }); k=all[0]||null } // крайний случай: вдвоём в выходной
       if(k) p[k].push(id); return k;
     }
@@ -723,7 +729,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function homeTime(key,id){
     var wd=parse(key).getDay(), ids=planFor(key), first=ids.indexOf(id)===0;
     if(wd===0||wd===6) return first?'11:00':'16:00';
-    return shiftOf(key)==='e'?'11:00':'20:00';
+    if(shiftOf(key)==='e'){ var e=effWorkout(key); return (e&&WT[e.type].gym)?'12:30':'11:00' } // после зала в 10:00
+    return '20:00';
   }
   // итальянский: Duolingo каждый день + «Полиглот» (16 уроков), 2 раза в неделю
   var DUO_FROM='2026-11-05', ITA_FROM='2026-11-11', ITA_N=16;
@@ -829,7 +836,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       if(gymWk&&shiftOf(key)==='e') mid.unshift({part:'Зал до смены'},wk);
       else if(gymWk) mid.push({part:'Зал после смены'},wk);
       if(ph||duo){ mid.push({part:'Дорога домой'}); if(ph) mid.push(ph); if(duo) mid.push(duo) }
-      if(studies.length&&shiftOf(key)==='e') mid.unshift.apply(mid,[{part:'Учёба утром'}].concat(studies));
+      if(studies.length&&shiftOf(key)==='e'){ var stp=[{part:gymWk?'Учёба после зала':'Учёба утром'}].concat(studies); if(gymWk) mid.splice.apply(mid,[2,0].concat(stp)); else mid.unshift.apply(mid,stp) }
       if(wk&&!gymWk) mid.push({part:'Тренировка дома'},wk);
       if(studies.length&&shiftOf(key)!=='e') mid.push.apply(mid,[{part:'Учёба дома'}].concat(studies));
       if(wd===5&&!studies.length) mid.push({part:'Пятница'},{id:'free',time:'вечер',t:'Свободный вечер',hint:'по плану: сериал, друзья или ничего, без чувства вины',icon:'heart',c:'var(--pink)'});
