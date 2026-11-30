@@ -338,7 +338,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     <div><h1>Трекеры</h1><p class="sub" id="trWeek"></p></div>
     <div class="card">
       <div class="big" id="streak">0</div>
-      <div class="bigsub" id="streakSub">дней подряд с SPF</div>
+      <div class="bigsub" id="streakSub">дней подряд с дневником</div>
     </div>
     <div class="card" id="nowreading">
       <div class="course-head">
@@ -906,7 +906,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function customDay(wd,key,o){
     var s=stepsBase(wd,key), at=s.findIndex(function(x){return x.part==='Вечер'});
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
-    var MIN_M=['m_clean','spf'], MIN_E=['diary','e_clean','e_cream','hair'];
+    var MIN_M=['m_clean'], MIN_E=['diary','e_clean','e_cream','hair'];
     if(o.away||o.travelMorning){ morning=[{part:'Утро · в поездке'}].concat(morning.filter(function(x){return MIN_M.indexOf(x.id)>=0})) }
     if(o.away||o.travelEve){ evening=[{part:'Вечер · в поездке'}].concat(evening.filter(function(x){return MIN_E.indexOf(x.id)>=0}).map(function(x){ var y=Object.assign({},x); if(y.id==='e_clean'){ y.time='перед сном'; y.t='Очищение'; y.hint='мицеллярная вода или гель, без масла' } return y })) }
     if(o.commute){ var ai=topicFor(key); mid.push({part:'Дорога на работу'},bookFirst({id:'rd',time:'метро',dur:50,t:'Гомбрих, «История искусства»',hint:(ai!==null&&ai>=0)?'глава к теме «'+TOPICS[ai][0]+'»':'читать по порядку',icon:'read',c:'var(--violet)'})) }
@@ -963,9 +963,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     else if(amDrain(wd,ph)) s.push({id:'vitc',time:'',dur:1,t:'Angiopharm Drainage Serum',hint:'2–3 капли после микротоков: кофеин и троксерутин против отёков. В ней тоже ниацинамид, поэтому Anua сегодня не нужна',icon:'citrus',c:'var(--yellow)'});
     else s.push({id:'vitc',time:'',dur:1,t:'Anua ниацинамид 10% + TXA',hint:'2–3 капли: тон, поры, следы постакне',icon:'citrus',c:'var(--yellow)'});
     s.push({id:'birch',time:'',dur:1,t:'Round Lab Birch Juice',hint:'увлажнение',icon:'drop',c:'var(--aqua)'});
-    if(ph>=3&&wd===0) s.push({id:'drm',time:'',dur:15,t:'Angiopharm Drainage Mask',hint:'вместо патчей: на всё лицо 15 мин, потом смыть. Хорошо после короткого сна или солёного ужина',icon:'mask',c:'var(--blue)',tall:true});
-    else s.push({id:'patch',time:'',dur:15,t:"Патчи D'Alba",hint:'15–20 мин, пока завтракаете или собираетесь: против отёков',icon:'eye',c:'var(--lilac)'});
-    s.push({id:'spf',time:'',dur:3,t:'SPF',hint:has('spf')?'последним шагом каждый день, зимой тоже. Если кожа сухая — до него тонкий слой Atoderm':'купить SPF первым делом! До этого ретинол и ниацинамид не начинать',icon:'sun',c:'var(--coral)'});
+    if(ph>=3&&wd===0) s.push({id:'drm',time:'',dur:15,t:'Angiopharm Drainage Mask',hint:'на всё лицо 15 мин, потом смыть. Хорошо после короткого сна или солёного ужина',icon:'mask',c:'var(--blue)',tall:true});
+    // патчи и SPF убраны из плана 30.11: Полина делает их всегда
     s.push({part:'Вечер'});
     s.push({id:'diary',time:'вечер',dur:15,t:'Дневник',hint:'15 минут от руки: как прошёл день, что получилось, что завтра сделать иначе',icon:'pen',c:'var(--navy)'});
     s.push({id:'e_clean',time:'дома',dur:5,t:'Очищение',hint:'смыть SPF и макияж, потом мягкий гель',icon:'moon',c:'var(--plum)'});
@@ -1003,7 +1002,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       var b=document.createElement('button'); b.className='wd'; b.type='button'; b.dataset.date=key;
       b.setAttribute('aria-pressed',String(key===iso(sel)));
       if(key===iso(today)) b.setAttribute('aria-current','date');
-      var dots=['mc','led','spf','act','st','phc','it','wk'].filter(function(k){return st.some(function(x){return x.id===k})}).map(function(k){
+      var dots=['mc','led','act','st','phc','it','wk'].filter(function(k){return st.some(function(x){return x.id===k})}).map(function(k){
         var c={mc:'var(--navy)',led:'var(--coral)',spf:'var(--yellow)',act:'var(--brown)',st:'var(--violet)',ph:'var(--amber)',phc:'var(--amber)',rd:'var(--olive)',tr:'var(--olive)',it:'var(--green)',wk:'var(--teal)'}[k];
         return '<i class="'+(r[k]?'on':'')+'" style="--c:'+c+'"></i>' }).join('');
       b.innerHTML='<span class="n">'+WDN[d.getDay()]+'</span><span class="d">'+d.getDate()+'</span><span class="dots">'+dots+'</span>';
@@ -1084,7 +1083,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function renderTrackers(){
     var end=add(weekStart,6);
     $('trWeek').textContent='Неделя '+weekStart.getDate()+' '+MSH[weekStart.getMonth()]+' – '+end.getDate()+' '+MSH[end.getMonth()];
-    var defs=[['mc','Микро-\nтоки','var(--navy)'],['spf','SPF','var(--yellow)'],['act','Рети-\nноиды','var(--brown)']];
+    var defs=[['mc','Микро-\nтоки','var(--navy)'],['act','Рети-\nноиды','var(--brown)']];
     var html='';
     defs.forEach(function(df){
       var plan=0,done=0;
@@ -1094,11 +1093,11 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       html+='<div class="bar" style="--c:'+df[2]+'"><div class="tube"><div class="f" style="height:'+Math.max(pct,0)+'%"></div><div class="p'+(pct<18?' dark':'')+'">'+pct+'%</div></div><div class="l">'+df[1].replace('\n','<br>')+'</div><div class="x">'+(plan?done+' из '+plan:(df[0]==='mc'||df[0]==='led'?'нет прибора':'не по плану'))+'</div></div>';
     });
     $('bars').innerHTML=html;
-    // серия SPF
-    var n=0, d=new Date(today); if(!rec(iso(d)).spf) d=add(d,-1);
-    while(rec(iso(d)).spf){ n++; d=add(d,-1) }
+    // серия дневника (SPF убран из плана 30.11)
+    var n=0, d=new Date(today); if(!rec(iso(d)).diary) d=add(d,-1);
+    while(rec(iso(d)).diary){ n++; d=add(d,-1) }
     $('streak').textContent=n;
-    $('streakSub').textContent=(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))+' подряд с SPF';
+    $('streakSub').textContent=(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))+' подряд с дневником';
     renderSkin(); renderIta();
     // путь
     var dn=Math.max(0,Math.round((today-parse(state.start))/864e5)+1);
