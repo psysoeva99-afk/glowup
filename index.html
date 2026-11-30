@@ -310,9 +310,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <button class="qb" data-go="art"><span class="c" style="background:var(--violet)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21V10M19 21V10M9 21v-8M15 21v-8M3 10l9-6 9 6z"></path></svg></span><span>История<br>искусства</span></button>
       <button class="qb" data-go="phil"><span class="c" style="background:var(--amber)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"></path><path d="M12 6v14"></path></svg></span><span>Философия</span></button>
       <button class="qb" data-go="ita"><span class="c" style="background:var(--green)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg></span><span>Итальян-<br>ский</span></button>
-      <button class="qb" data-go="progress"><span class="c" style="background:var(--teal)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"></path><path d="M15 7h5v5"></path></svg></span><span>Прогресс</span></button>
       <button class="qb" data-go="trackers"><span class="c" style="background:var(--coral)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span><span>Итоги<br>недели</span></button>
-      <button class="qb" data-go="shop"><span class="c" style="background:var(--yellow)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg></span><span>Список<br>покупок</span></button>
       <button class="qb" data-go="guide"><span class="c" style="background:var(--lilac)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"></path><path d="M9 9h6M9 13h4"></path></svg></span><span>Как<br>делать</span></button>
     </div>
     <div class="water" id="waterCard">
@@ -426,11 +424,6 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       </div>
     </div>
     <div class="save" id="save2" aria-live="polite"></div>
-  </section>
-
-  <section class="view" id="v-shop" hidden="">
-    <div><h1>Покупки</h1><p class="sub">По каталогу «Золотого Яблока» на 4 ноября. Часть позиций была не в наличии, поэтому у каждого шага есть замена. Цены сверяйте на сайте.</p></div>
-    <div id="shop" style="display:flex;flex-direction:column;gap:14px"></div>
   </section>
 
   <section class="view" id="v-guide" hidden="">
@@ -628,7 +621,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     <button class="tab" role="tab" data-view="today" id="t-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"></path></svg>Сегодня</button>
     <button class="tab" role="tab" data-view="trackers" id="t-trackers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>Трекеры</button>
     <button class="tab" role="tab" data-view="food" id="t-food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"></path><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"></path></svg>Питание</button>
-    <button class="tab" role="tab" data-view="shop" id="t-shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>Покупки</button>
+    <button class="tab" role="tab" data-view="progress" id="t-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"></path><path d="M15 7h5v5"></path></svg>Прогресс</button>
     <button class="tab" role="tab" data-view="guide" id="t-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"></path></svg>Гид</button>
   </div>
   <button class="fab" id="fab" aria-label="Записать состояние кожи">+</button>
@@ -1231,6 +1224,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   ];
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;') }
   function renderShop(){
+    if(!$('shop')) return; // вкладка «Покупки» убрана 30.11, список сохранён в проекте
     var h='';
     SHOP.forEach(function(g){
       h+='<div class="pgroup"><h3>'+g.g+'</h3>';
@@ -1452,7 +1446,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     cal.innerHTML=h;
   }
 
-  var VIEWS=['today','trackers','food','progress','shop','guide'];
+  var VIEWS=['today','trackers','food','progress','guide'];
   function setView(v){
     if(VIEWS.indexOf(v)<0) v='today';
     VIEWS.forEach(function(n){ $('v-'+n).hidden=n!==v; var tb=$('t-'+n); if(tb) tb.setAttribute('aria-selected',String(n===v)) });
