@@ -686,7 +686,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   // ---------- распределение занятий по неделе ----------
   // дома за неделю: история искусства (90 мин), конспект философии (45 мин), 2 урока «Полиглота» (45 мин).
-  // По одному в день. С 1 декабря в день зала тоже один урок (короткий), остальное — в свободные дни.
+  // По одному в день. С 1 декабря в день зала тоже один урок, остальное — в свободные дни.
   var WPLAN={};
   function special(key){ var o=DAYS[key]; return !!o }
   function weekPlan(mon){
@@ -702,14 +702,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       c.sort(function(a,b){ return pref.indexOf(wdOf(a))-pref.indexOf(wdOf(b)) });
       return c[0]||null;
     }
-    // с 1 декабря: в день зала — один урок; короткие (философия, «Полиглот») идут туда первыми,
-    // история искусства (90 мин) — в свободный день, лучше выходной
+    // с 1 декабря: в день зала — один урок (любой, история искусства тоже: лекции по 10–15 мин, можно частями)
     var gymMode=days[6]>=WK_FIXED;
     var gym=gymMode?busy.filter(isGymDay):[];
     if(gymMode) busy=busy.filter(function(k){ return !isGymDay(k) });
     function place(id,okDay,prefFree,prefBusy){
       var cf=free.filter(okDay), cb=busy.filter(okDay), cg=gym.filter(okDay);
-      var k=id==='st'?(pick(cf,prefFree)||pick(cg,prefBusy)||pick(cb,prefBusy)):(pick(cg,[1,3,5,6,0,2,4])||pick(cf,prefFree)||pick(cb,prefBusy));
+      var k=pick(cg,[1,3,5,6,0,2,4])||pick(cf,prefFree)||pick(cb,prefBusy);
       if(!k){ var all=cf.concat(cb).filter(function(x){ return wdOf(x)===6||wdOf(x)===0 }); k=all[0]||null } // крайний случай: вдвоём в выходной
       if(k) p[k].push(id); return k;
     }
@@ -766,7 +765,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function studyStep(wd,key){
     if(planFor(key).indexOf('st')<0) return null;
     var ti=topicFor(key); if(ti===null||ti===-1) return null;
-    return {id:'st',time:homeTime(key,'st'),dur:90,t:'История искусства',hint:'Тема '+(ti+1)+': '+TOPICS[ti][0]+' · лекции и тест',icon:'museum',c:'var(--violet)',tall:true};
+    return {id:'st',time:homeTime(key,'st'),dur:90,t:'История искусства',hint:'Тема '+(ti+1)+': '+TOPICS[ti][0]+' · лекции и тест'+(workoutFor(key)!==null?' · лекции по 10–15 мин, можно частями в течение дня':''),icon:'museum',c:'var(--violet)',tall:true};
   }
   function svg(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>' }
 
