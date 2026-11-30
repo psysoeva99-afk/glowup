@@ -314,6 +314,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     </div>
     <div class="week" id="week"></div>
     <div class="card shiftc" id="shiftCard"></div>
+    <div class="card shiftc" id="cycleCard"></div>
     <div class="quick">
       <button class="qb" data-go="skin"><span class="c" style="background:var(--green)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg></span><span>Дневник<br>кожи</span></button>
       <button class="qb" data-go="food"><span class="c" style="background:var(--olive)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"></path><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"></path></svg></span><span>Питание</span></button>
@@ -685,10 +686,18 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     P:{t:'Домашний пилатес',dur:30,icon:'lotus'}};
   var ROT=['A','H1','B','H2','C','H3','D','Y'];
   // цикл: старт месячных и длина (по Flo: прошлый цикл с 11 октября, следующие ждём 9 ноября)
-  function cycleStart(){ return state.cycle&&state.cycle.start||'2026-11-09' }
-  var CYCLE_LEN=29;
-  function cycleDay(key){ var d=Math.round((parse(key)-parse(cycleStart()))/864e5); return ((d%CYCLE_LEN)+CYCLE_LEN)%CYCLE_LEN+1 }
-  function cyclePhase(key){ var c=cycleDay(key); return c<=5?'men':c<=13?'fol':c<=16?'ovu':c<=24?'lut':'pms' }
+  // 30.11: месячные начались 14 ноября, прошлые — 11 октября (по Flo). Длина = среднее по известным циклам + 29 дней (прогноз Flo) как ещё одно наблюдение
+  var CYCLE_BASE=['2026-10-11','2026-11-14'];
+  function cycleStarts(){
+    var c=state.cycle||{}, l=CYCLE_BASE.concat(c.hist||[]); if(c.start) l.push(c.start);
+    l=l.filter(function(k){ return CYCLE_BASE.indexOf(k)>=0||k>'2026-11-20' }); // ранние отметки из телефона заменены датами от 30.11
+    return l.filter(function(k,i){ return l.indexOf(k)===i }).sort();
+  }
+  function cycleLen(){ var st=cycleStarts(), sum=29, n=1; for(var i=1;i<st.length;i++){ var d=Math.round((parse(st[i])-parse(st[i-1]))/864e5); if(d>=21&&d<=45){ sum+=d; n++ } } return Math.round(sum/n) }
+  function cycleStart(key){ var st=cycleStarts(), k=key||iso(today), r=st[0]; st.forEach(function(x){ if(x<=k) r=x }); return r }
+  function cycleDay(key){ var L=cycleLen(), d=Math.round((parse(key)-parse(cycleStart(key)))/864e5); return ((d%L)+L)%L+1 }
+  function cycleNext(key){ var L=cycleLen(), n=parse(cycleStart(key)); while(iso(n)<=key) n=add(n,L); return n }
+  function cyclePhase(key){ var c=cycleDay(key), L=cycleLen(), ov=L-14; return c<=5?'men':c<=ov-2?'fol':c<=ov+1?'ovu':c<=L-5?'lut':'pms' }
   var PHASES={men:['Месячные','бережно: дом, йога, прогулки'],fol:['Фолликулярная','сил прибавляется: можно прибавлять веса'],ovu:['Овуляция','пик сил; разминка обязательна, суставы мягче'],lut:['Лютеиновая','обычная нагрузка'],pms:['Перед месячными','нагрузка как обычно или чуть легче, без рекордов']};
   // замена тренировки по фазе цикла
   function effWorkout(key){
@@ -1005,7 +1014,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('dateSub').textContent=WDFULL[sel.getDay()]+(DAYS[iso(sel)]?' · '+DAYS[iso(sel)].label:'')+' · уход: '+['неделя 1, база','вводим ретинол','полная схема','схема с Angiopharm'][phaseOf(iso(sel))];
   }
 
+  function renderCycle(){
+    var box=$('cycleCard'); if(!box) return;
+    var key=iso(sel), ph=cyclePhase(key), c=cycleDay(key), L=cycleLen(), nx=cycleNext(key), dl=Math.round((nx-parse(key))/864e5);
+    var col={men:'var(--coral)',fol:'var(--green)',ovu:'var(--yellow)',lut:'var(--violet)',pms:'#D98BA0'}[ph];
+    box.style.setProperty('--c',col);
+    box.innerHTML='<div class="si">'+svg('drop')+'</div><div class="sx"><span class="sl">Цикл · день '+c+' из ≈'+L+'</span><span class="st">'+PHASES[ph][0]+'</span><span class="sn">'+PHASES[ph][1]+'</span>'+
+      '<span class="sm">следующие месячные ≈ '+nx.getDate()+' '+MSH[nx.getMonth()]+(dl>0?' · через '+dl+' '+plural(dl,'день','дня','дней'):'')+'</span></div>';
+  }
   function renderShift(){
+    renderCycle();
     var box=$('shiftCard'); if(!box) return;
     var key=iso(sel), sc=schedOf(key), man=state.shift[key], o=DAYS[key], c, big, note='', lab='Смена';
     if(man&&!(sc&&((man==='off')===!sc.t))){ big=man==='off'?'Выходной':SHN[man].replace('Смена ',''); note='выбрано вручную в «Питании»'; }
@@ -1143,11 +1161,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}
         var lbl=w.gym?'З':e.type==='Y'?'Й':e.type==='W'?'П':'Д';
         html+='<div class="up'+(n===0?' first':'')+'"><span class="n" style="background:'+(w.gym?'var(--teal)':'var(--green)')+'">'+lbl+'</span><span class="nm">'+w.t+'</span><span class="when">'+when+'</span></div>'; n++ }
       d=add(d,1) }
-    var ck=iso(today), cp=cyclePhase(ck), ns=add(parse(cycleStart()),0);
-    while(iso(ns)<=ck) ns=add(ns,CYCLE_LEN);
+    var ck=iso(today), cp=cyclePhase(ck), ns=cycleNext(ck);
     $('cycDay').textContent=cycleDay(ck);
     $('cycPhase').textContent=PHASES[cp][0]+': '+PHASES[cp][1]+'.';
-    $('cycNext').textContent='Следующие месячные примерно '+ns.getDate()+' '+MSH[ns.getMonth()]+(cycleStart()>ck?' (по прогнозу)':'')+'.';
+    $('cycNext').textContent='Следующие месячные примерно '+ns.getDate()+' '+MSH[ns.getMonth()]+(' · цикл ≈ '+cycleLen()+' дней')+'.';
     $('fitNext').innerHTML='<p class="sub" style="margin:0 0 4px">Ближайшие · З — зал, Д — дома, Й — йога, П — прогулка</p>'+html;
   }
 
@@ -1554,7 +1571,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(t.dataset.pper){ pgPer=t.dataset.pper; renderProgress(); return }
     if(t.dataset.pday){ sel=parse(t.dataset.pday); weekStart=monday(sel); go('today'); all(); return }
     if(t.dataset.go){ var g=t.dataset.go; if(g==='food'){ go('food'); return } if(g==='skin'||g==='art'||g==='fit'||g==='phil'||g==='ita'){ go('trackers'); setTimeout(function(){ $(g).scrollIntoView({behavior:'smooth',block:'start'}) },50) } else go(g); return }
-    if(t.id==='cycBtn'){ state.cycle={start:iso(today)}; all(); persist(); return }
+    if(t.id==='cycBtn'){ var cc=state.cycle||{}, hs=(cc.hist||[]).slice(); if(cc.start&&hs.indexOf(cc.start)<0) hs.push(cc.start); if(hs.indexOf(iso(today))<0) hs.push(iso(today)); state.cycle={start:iso(today),hist:hs}; WPLAN={}; ITAD=null; all(); persist(); return }
     if(t.id==='nrDone'){ state.reading.yusupovDone=!state.reading.yusupovDone; if(!state.reading.yusupovDone) delete state.reading.yusupovDone; all(); persist(); return }
     if(t.dataset.ptopic){ var pid='p'+t.dataset.ptopic; state.phil[pid]=!state.phil[pid]; if(!state.phil[pid]) delete state.phil[pid]; renderPhil(); persist(); return }
     if(t.dataset.topic){ var tid='t'+t.dataset.topic; state.study[tid]=!state.study[tid]; if(!state.study[tid]) delete state.study[tid]; renderArt(); persist(); return }
