@@ -897,7 +897,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   function customDay(wd,key,o){
     var s=stepsBase(wd,key), at=s.findIndex(function(x){return x.part==='Вечер'});
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
-    var MIN_M=['m_clean','spf'], MIN_E=['diary','e_clean','e_cream'];
+    var MIN_M=['m_clean','spf'], MIN_E=['diary','e_clean','e_cream','hair'];
     if(o.away||o.travelMorning){ morning=[{part:'Утро · в поездке'}].concat(morning.filter(function(x){return MIN_M.indexOf(x.id)>=0})) }
     if(o.away||o.travelEve){ evening=[{part:'Вечер · в поездке'}].concat(evening.filter(function(x){return MIN_E.indexOf(x.id)>=0}).map(function(x){ var y=Object.assign({},x); if(y.id==='e_clean'){ y.time='перед сном'; y.t='Очищение'; y.hint='мицеллярная вода или гель, без масла' } return y })) }
     if(o.commute){ var ai=topicFor(key); mid.push({part:'Дорога на работу'},bookFirst({id:'rd',time:'метро',dur:50,t:'Гомбрих, «История искусства»',hint:(ai!==null&&ai>=0)?'глава к теме «'+TOPICS[ai][0]+'»':'читать по порядку',icon:'read',c:'var(--violet)'})) }
@@ -969,6 +969,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(a!=='ret') s.push({id:'e_birch',time:'',dur:1,t:'Round Lab Birch Juice',icon:'drop',c:'var(--aqua)'});
     if(a==='bak') s.push({id:'e_cream',time:'',dur:2,t:'By Wishtrend бакучиол',hint:'ночной крем: мягкая альтернатива ретинолу',icon:'jar',c:'var(--green)'});
     else s.push({id:'e_cream',time:'',dur:2,t:'Bioderma Atoderm',hint:a==='ret'?'через 10–15 мин после ретинола':a==='peel'?'после пилинга обязательно, слой погуще':(ph>=3&&wd===1)?'вечер восстановления после пилинга: только крем':'бальзам для барьера: против сухости и шелушения',icon:'jar',c:'var(--green)'});
+    s.push({id:'hair',time:'',dur:3,t:'Сыворотка для роста волос',hint:'на сухую кожу головы по проборам, 1–2 минуты помассировать пальцами, не смывать',icon:'drop',c:'var(--olive)'});
     return s;
   }
 
