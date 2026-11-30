@@ -318,8 +318,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
         <div><h2>Тренировки</h2><p class="sub">Через день: зал и дом по очереди, нагрузка по циклу</p></div>
       </div>
       <div class="yr">
-        <div style="font-size:13px;font-weight:700;color:var(--fg)">Год тренировок · цель 180</div>
-        <div class="yn"><b id="yrN">0</b><span>/180</span></div>
+        <div style="font-size:13px;font-weight:700;color:var(--fg)">Год тренировок · цель 150</div>
+        <div class="yn"><b id="yrN">0</b><span>/150</span></div>
         <div class="yt"><i id="yrFill" style="width:0"></i><em id="yrPlan" style="left:0"></em></div>
         <div class="ym"><span>5 ноя 2026</span><span>45</span><span>90</span><span>135</span><span>4 ноя 2027</span></div>
         <p id="yrSub"></p>
@@ -426,7 +426,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     <div class="gcard" style="--c:var(--coral-soft)"><h3>Правила без торга</h3><ul>
       <li><b>Не решать, а смотреть в план.</b> Если в плане метро — значит книга, если обед — значит зал. Вопроса «хочу ли я» нет.</li>
       <li><b>Минимум вместо пропуска.</b> Совсем нет сил — сделайте 10 минут: одну главу, одну лекцию, разминку. Цепочка важнее объёма.</li>
-      <li><b>Одно домашнее дело в день.</b> Тренировки идут через день, а в дни между ними — история искусства, конспект философии или «Полиглот». Так в каждом дне есть занятие, и они не наваливаются в один вечер.</li>
+      <li><b>Одно домашнее дело в день.</b> Тренировки в пн, ср и пт, а в остальные дни — история искусства, конспект философии или «Полиглот». Так в каждом дне есть занятие, и они не наваливаются в один вечер.</li>
       <li><b>Пятница вечером свободна</b>, если на неё не выпало занятие. Это часть плана, а не слабость.</li>
       <li><b>Пропустили — не догоняйте двойной нормой.</b> Просто следующий пункт по плану.</li>
       <li><b>Дорога — это учёба.</b> 2 часа метро в день дают около 8 часов в неделю на книги и лекции, и вечера остаются свободными.</li></ul></div>
@@ -482,7 +482,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <li>Бонус для осанки: после смены достаточно 5 минут — сфинкс, нить в иголку и ноги на стену.</li></ul></div>
     <div class="gcard" style="--c:#DCEFD0"><h3>Любимые тренировки</h3><ul>
       <li><a href="https://youtu.be/Yro5mWLzE4M" target="_blank" rel="noopener" style="color:#1F1D22;font-weight:700">Пилатес дома, 30 минут ↗</a> — понравился 6 ноября. Хорошая замена силовой, когда мало сил, в месячные и при лёгкой простуде.</li></ul></div>
-    <div class="gcard" style="--c:var(--teal-soft)"><h3>Тренировки · через день</h3><ol>
+    <div class="gcard" style="--c:var(--teal-soft)"><h3>Тренировки · пн, ср, пт</h3><ol>
       <li><b>Зал:</b> ягодицы + задняя поверхность</li>
       <li><b>Дома:</b> ягодицы, спина, плечи, кор</li>
       <li><b>Зал:</b> верх + кор</li>
@@ -492,7 +492,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <li><b>Зал:</b> кардио, дорожка + бассейн</li>
       <li><b>Дома:</b> йога и растяжка</li></ol>
       <ul style="margin-top:10px">
-      <li>Тренировка через день, круг из 8 занимает 16 дней: в неделю выходит 1–2 зала и 1–2 домашних, вместо 3–4 залов.</li>
+      <li>С 1 декабря три тренировки в неделю, всегда в понедельник, среду и пятницу. Круг из 8 идёт по порядку, поэтому залы и домашние чередуются. Цель года — 150 тренировок.</li>
       <li><b>По циклу.</b> 1–2 день месячных: вместо любой тренировки йога и растяжка. 3–5 день: зал заменяется домашней тренировкой вполсилы, кардио — прогулкой. После месячных и до овуляции сил больше всего, можно прибавлять веса. Перед месячными без рекордов.</li>
       <li>Это ориентир, а не правило: исследования о тренировках по циклу пока скромные, главное — самочувствие. Чувствуете силы — тренируйтесь по плану.</li>
       <li>Когда начнутся месячные, нажмите «Месячные начались сегодня» в Трекерах, и план подстроится. Длину цикла я взяла 29 дней по вашему Flo.</li>
@@ -617,8 +617,16 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(WK_MOVE[key]) return null;
     return baseWorkout(key);
   }
+  // с 1 декабря: 3 тренировки в неделю, только пн, ср, пт; круг продолжается с того же места
+  var WK_FIXED='2026-12-01', WK_DAYS=[1,3,5];
   function baseWorkout(key){
     if(key<WK_START) return null;
+    if(key>=WK_FIXED){
+      if(WK_DAYS.indexOf(parse(key).getDay())<0) return null;
+      var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0) n++ }
+      var before=0; for(var d2=parse(WK_START); iso(d2)<WK_FIXED; d2=add(d2,2)) before++;
+      return ROT[(before+n)%ROT.length];
+    }
     var diff=Math.round((parse(key)-parse(WK_START))/864e5);
     return diff%2===0 ? ROT[(diff/2)%ROT.length] : null;
   }
@@ -955,7 +963,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('nrStatus').textContent=done?'дочитано':'в метро';
     $('nrDone').textContent=done?'Вернуть Юсупова в план':'Дочитала';
   }
-  var YR_GOAL=180, YR_FROM='2026-11-05', YR_TO='2027-11-04';
+  var YR_GOAL=150, YR_FROM='2026-11-05', YR_TO='2027-11-04';
   function yrDoneBefore(key){ var n=0; Object.keys(state.checks).forEach(function(k){ if(k>=YR_FROM&&k<=YR_TO&&k<key&&state.checks[k].wk) n++ }); return n }
   function renderYear(){
     var tk=iso(today), done=0, plan=0;
