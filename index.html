@@ -152,7 +152,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 /* нижняя навигация */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .navin{max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;pointer-events:auto}
-.bar5{flex:1;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-radius:26px;padding:8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.bar5{flex:1;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-radius:26px;padding:8px 6px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .tab{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
 .tab svg{width:22px;height:22px}
 .tab[aria-selected="true"]{color:var(--coral)}
@@ -262,6 +262,27 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .fadd button{border:0;border-radius:12px;padding:8px 12px;font-weight:700;background:var(--olive);color:#fff;cursor:pointer}
 .fcheck{background:var(--coral-soft,var(--soft));border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.tube .f,.ctrack div{transition:none}}
+/* Прогресс: насколько я следую расписанию */
+.pgnum{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.pgnum .big{font-size:64px}
+.pgdelta{text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+.pgdelta.pg-up{color:var(--teal)}.pgdelta.pg-dn{color:var(--coral)}
+.hb{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;font-size:14px}
+.hb .hl{font-weight:600;line-height:1.2}.hb .hl small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.hb .ht{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.hb .ht i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .4s}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hm .hh{font-size:11px;color:var(--muted);text-align:center;font-weight:600}
+.hm button{aspect-ratio:1;border:0;border-radius:9px;padding:0;font:inherit;font-size:11px;font-weight:600;color:var(--fg);cursor:pointer;background:var(--soft);position:relative}
+.hm button.l1{background:#F7D8D3}.hm button.l2{background:#F6E3B8}.hm button.l3{background:#BFE3D9}.hm button.l4{background:var(--teal);color:#fff}
+.hm button.fut{background:transparent;color:var(--muted);cursor:default;outline:1px dashed var(--line);outline-offset:-1px}
+.hm button[aria-current="date"]{box-shadow:0 0 0 2px var(--fg) inset}
+.hm .mlab{grid-column:1/-1;font-size:12px;font-weight:700;margin-top:6px;color:var(--fg)}
+.hleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.hleg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.pgtip{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.hb .ht i{transition:none}}
 </style>
 
 <div class="app">
@@ -534,12 +555,42 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <div class="save" id="bkMsg" aria-live="polite" style="text-align:left"></div>
     </div>
   </section>
+  <section class="view" id="v-progress" hidden="">
+    <div><h1>Прогресс</h1><p class="sub">Насколько я следую расписанию: всё, что отмечено галочками</p></div>
+    <div class="chips" id="pgPer" role="group" aria-label="Период">
+      <button class="chip" type="button" style="--c:var(--teal)" data-pper="7">7 дней</button>
+      <button class="chip" type="button" style="--c:var(--teal)" data-pper="30">30 дней</button>
+      <button class="chip" type="button" style="--c:var(--teal)" data-pper="all">Всё время</button>
+    </div>
+    <div class="card">
+      <div class="pgnum"><div class="big" id="pgPct">0%</div></div>
+      <div class="bigsub" id="pgSub"></div>
+      <p class="sub" style="text-align:center;margin:0;font-size:12.5px">Общий процент — среднее по сферам: каждая весит одинаково</p>
+      <div class="pgdelta" id="pgDelta"></div>
+      <div class="fitstats">
+        <div class="fs"><b id="pgStreak">0</b><span>дней подряд от 80%</span></div>
+        <div class="fs"><b id="pgBest">0</b><span>лучшая серия</span></div>
+        <div class="fs"><b id="pgFull">0</b><span>дней на 100%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div><h2>По сферам</h2><p class="sub">Сделано из запланированного за период</p></div>
+      <div id="pgBars" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div class="pgtip" id="pgTip"></div>
+    </div>
+    <div class="card">
+      <div><h2>Календарь</h2><p class="sub">Каждый день — доля выполненного плана. Нажмите на день, чтобы открыть его</p></div>
+      <div class="hm" id="pgCal"></div>
+      <div class="hleg"><span>меньше</span><i style="background:var(--soft)"></i><i style="background:#F7D8D3"></i><i style="background:#F6E3B8"></i><i style="background:#BFE3D9"></i><i style="background:var(--teal)"></i><span>больше</span></div>
+    </div>
+  </section>
 </div>
 
 <nav class="nav"><div class="navin">
   <div class="bar5" role="tablist">
     <button class="tab" role="tab" data-view="today" id="t-today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"></path></svg>Сегодня</button>
     <button class="tab" role="tab" data-view="trackers" id="t-trackers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>Трекеры</button>
+    <button class="tab" role="tab" data-view="progress" id="t-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"></path><path d="M15 7h5v5"></path></svg>Прогресс</button>
     <button class="tab" role="tab" data-view="shop" id="t-shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>Покупки</button>
     <button class="tab" role="tab" data-view="guide" id="t-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"></path></svg>Гид</button>
   </div>
@@ -1240,16 +1291,87 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('fPhase').innerHTML='<b>Добавляйте в эту фазу</b>'+FPH[fd.ph].p+'.<br><br>'+FPH[fd.ph].tip+'<br><br><span style="color:var(--muted)">В Кофемании: «на пару, без масла, соус и заправку отдельно». Любое блюдо можно заменить похожим: рыба на рыбу, птица на птицу, гарнир на гарнир.</span>';
   }
 
-  var VIEWS=['today','trackers','shop','guide'];
+  // ---------- Прогресс: выполнение расписания по всем сферам ----------
+  var PG_CAT=[
+    {k:'skin',n:'Уход',d:'утро и вечер',c:'var(--plum)'},
+    {k:'wk',n:'Тренировки',d:'зал и дом',c:'var(--teal)'},
+    {k:'study',n:'Учёба',d:'искусство, философия',c:'var(--violet)'},
+    {k:'ita',n:'Итальянский',d:'Duolingo, «Полиглот»',c:'var(--green)'},
+    {k:'read',n:'Чтение',d:'книги в дороге',c:'var(--olive)'},
+    {k:'food',n:'Питание',d:'приёмы пищи',c:'var(--amber)'},
+    {k:'water',n:'Вода',d:'дневная норма',c:'var(--aqua)'},
+    {k:'tasks',n:'Дела',d:'проект, дом',c:'var(--coral)'}];
+  var PG_MAP={wk:'wk',st:'study',ph:'study',phc:'study',duo:'ita',it:'ita',rd:'read',tr:'read',prj:'tasks',clean:'tasks'};
+  var PG_SKIP={free:1,bday:1};
+  var pgPer='30';
+  function pgDay(key){ // {cat:[plan,done]} за день
+    var d=parse(key), r=rec(key), o={};
+    function addc(c,p,dn){ var x=o[c]||(o[c]=[0,0]); x[0]+=p; x[1]+=dn }
+    stepsFor(d.getDay(),key).forEach(function(s){ if(!s.id||PG_SKIP[s.id]) return; addc(PG_MAP[s.id]||'skin',1,r[s.id]?1:0) });
+    if(key>=FOOD_START){ var fd=foodDay(key), fr=state.food[key]||{}, rp={}; flogFor(key).forEach(function(e){ if(e.slot) rp[e.slot]=1 });
+      fd.meals.forEach(function(m){ addc('food',1,(fr[m.id]||rp[m.id])?1:0) }) }
+    var g=waterGoal(key), w=state.water[key]||0; addc('water',1,Math.min(1,w/g));
+    return o;
+  }
+  function pgSum(days){ var tot={}, all=[0,0]; days.forEach(function(k){ var o=pgDay(k); Object.keys(o).forEach(function(c){ var x=tot[c]||(tot[c]=[0,0]); x[0]+=o[c][0]; x[1]+=o[c][1]; all[0]+=o[c][0]; all[1]+=o[c][1] }) }); return {cat:tot,all:all} }
+  // общий % = среднее по сферам, чтобы десяток шагов ухода не перевешивал одну тренировку
+  function pgAvg(o){ var ks=Object.keys(o).filter(function(c){ return o[c][0] }); if(!ks.length) return 0; var t=0; ks.forEach(function(c){ t+=o[c][1]/o[c][0] }); return t/ks.length }
+  function pgPctDay(k){ return pgAvg(pgDay(k)) }
+  function pgRange(from,to){ var r=[]; for(var d=parse(from); iso(d)<=to; d=add(d,1)) r.push(iso(d)); return r }
+  function renderProgress(){
+    if(!$('pgPct')) return;
+    var tk=iso(today), start=state.start||'2026-11-04', from;
+    if(tk<start){ $('pgPct').textContent='—'; $('pgSub').textContent='План начнётся '+parse(start).getDate()+' '+MONTHS[parse(start).getMonth()]; return }
+    if(pgPer==='all') from=start; else { from=iso(add(today,-(+pgPer-1))); if(from<start) from=start }
+    var days=pgRange(from,tk), S=pgSum(days);
+    [].forEach.call(document.querySelectorAll('[data-pper]'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.pper===pgPer)) });
+    var pct=Math.round(pgAvg(S.cat)*100);
+    $('pgPct').textContent=pct+'%';
+    $('pgSub').textContent='сделано '+Math.round(S.all[1])+' из '+S.all[0]+' пунктов плана · '+days.length+' '+plural(days.length,'день','дня','дней')+(days.length>1?' (сегодняшний ещё идёт)':'');
+    // сравнение с прошлым периодом такой же длины
+    var dl=$('pgDelta'); dl.className='pgdelta'; dl.textContent='';
+    if(pgPer!=='all'){ var pTo=iso(add(parse(from),-1)), pFrom=iso(add(parse(from),-days.length));
+      if(pTo>=start){ if(pFrom<start) pFrom=start; var P=pgSum(pgRange(pFrom,pTo)), pp=Math.round(pgAvg(P.cat)*100), df=pct-pp;
+        dl.textContent=(df>0?'▲ на '+df+' п.п. лучше':df<0?'▼ на '+(-df)+' п.п. ниже':'так же, как')+' прошлого периода ('+pp+'%)'; dl.className='pgdelta'+(df>0?' pg-up':df<0?' pg-dn':'') } }
+    // серии по всем дням с начала
+    var allDays=pgRange(start,tk), cur=0, best=0, run=0, full=0, pcts={};
+    allDays.forEach(function(k){ var v=pgPctDay(k); pcts[k]=v; if(days.indexOf(k)>=0&&v>=0.999) full++; if(v>=0.8){ run++; if(run>best) best=run } else run=0 });
+    for(var i=allDays.length-1;i>=0;i--){ var k=allDays[i]; if(pcts[k]>=0.8) cur++; else if(k===tk) continue; else break }
+    $('pgStreak').textContent=cur; $('pgBest').textContent=best; $('pgFull').textContent=full;
+    // по сферам
+    var rows=PG_CAT.filter(function(c){ return S.cat[c.k]&&S.cat[c.k][0] }).map(function(c){ var x=S.cat[c.k]; return {c:c,p:Math.round(x[1]/x[0]*100),x:x} });
+    $('pgBars').innerHTML=rows.map(function(r){ var x=r.x, cnt=r.c.k==='water'?(String(Math.round(x[1]*10)/10).replace('.',',')+' из '+x[0]+' дн.'):(Math.round(x[1])+' из '+x[0]);
+      return '<div class="hb" style="--c:'+r.c.c+'"><div class="hl">'+r.c.n+'<small>'+cnt+'</small></div><div class="ht"><i style="width:'+r.p+'%"></i></div><b>'+r.p+'%</b></div>' }).join('');
+    var tip='';
+    if(rows.length>1){ var srt=rows.slice().sort(function(a,b){ return b.p-a.p }), hi=srt[0], lo=srt[srt.length-1];
+      tip='<b>Лучше всего:</b> '+hi.c.n.toLowerCase()+' ('+hi.p+'%). ';
+      if(lo.p<hi.p) tip+='<b>Подтянуть:</b> '+lo.c.n.toLowerCase()+' ('+lo.p+'%). '+(lo.p<50?'Если пункт выпадает постоянно, возможно, его стоит перенести на другое время, а не ругать себя.':'Ещё немного, и будет ровно.') }
+    else tip='Отмечайте сделанное галочками на вкладке «Сегодня», и здесь появится статистика.';
+    $('pgTip').innerHTML=tip;
+    // календарь: с понедельника недели старта до воскресенья текущей недели
+    var cal=$('pgCal'), h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(x){ return '<div class="hh">'+x+'</div>' }).join(''), lastM=-1;
+    for(var d=monday(parse(start)); d<=add(monday(today),6); d=add(d,1)){
+      var k2=iso(d);
+      if(d.getMonth()!==lastM&&(d.getDay()===1)){ lastM=d.getMonth(); h+='<div class="mlab">'+['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][lastM]+'</div>' }
+      if(k2<start){ h+='<button type="button" class="fut" tabindex="-1" aria-hidden="true"></button>'; continue }
+      if(k2>tk){ h+='<button type="button" class="fut" tabindex="-1" aria-label="'+d.getDate()+' '+MSH[d.getMonth()]+': впереди">'+d.getDate()+'</button>'; continue }
+      var v=pcts[k2], lv=v>=0.9?4:v>=0.65?3:v>=0.35?2:v>0?1:0;
+      h+='<button type="button" class="l'+lv+'" data-pday="'+k2+'"'+(k2===tk?' aria-current="date"':'')+' aria-label="'+d.getDate()+' '+MSH[d.getMonth()]+': '+Math.round(v*100)+'%">'+d.getDate()+'</button>';
+    }
+    cal.innerHTML=h;
+  }
+
+  var VIEWS=['today','trackers','progress','shop','guide'];
   function setView(v){
     if(VIEWS.indexOf(v)<0) v='today';
     VIEWS.forEach(function(n){ $('v-'+n).hidden=n!==v; $('t-'+n).setAttribute('aria-selected',String(n===v)) });
+    if(v==='progress') renderProgress();
     window.scrollTo(0,0);
   }
   function go(v){ try{ location.hash=v }catch(e){} setView(v) }
   var PRE_DONE={'2026-11-05':['wk'],'2026-11-06':['wk']};
   function applyPre(){ state.pre=state.pre||{}; Object.keys(PRE_DONE).forEach(function(k){ PRE_DONE[k].forEach(function(id){ var f=k+':'+id; if(state.pre[f]) return; state.pre[f]=1; (state.checks[k]=state.checks[k]||{})[id]=true }) }) }
-  function all(){ applyPre(); renderWeek(); renderTimeline(); renderTrackers(); renderReading(); renderFit(); renderArt(); renderPhil(); renderWater(); renderShop(); renderPlan(); renderFood(); renderIta() }
+  function all(){ applyPre(); renderWeek(); renderTimeline(); renderTrackers(); renderReading(); renderFit(); renderArt(); renderPhil(); renderWater(); renderShop(); renderPlan(); renderFood(); renderIta(); renderProgress() }
 
   function msg(t){ $('save1').textContent=t; $('save2').textContent=t }
   function persist(){
@@ -1259,6 +1381,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   document.addEventListener('click',function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.dataset.view){ go(t.dataset.view); return }
+    if(t.dataset.pper){ pgPer=t.dataset.pper; renderProgress(); return }
+    if(t.dataset.pday){ sel=parse(t.dataset.pday); weekStart=monday(sel); go('today'); all(); return }
     if(t.dataset.go){ var g=t.dataset.go; if(g==='food'){ go('today'); setTimeout(function(){ $('food').scrollIntoView({behavior:'smooth',block:'start'}) },50); return } if(g==='skin'||g==='art'||g==='fit'||g==='phil'||g==='ita'){ go('trackers'); setTimeout(function(){ $(g).scrollIntoView({behavior:'smooth',block:'start'}) },50) } else go(g); return }
     if(t.id==='cycBtn'){ state.cycle={start:iso(today)}; all(); persist(); return }
     if(t.id==='nrDone'){ state.reading.yusupovDone=!state.reading.yusupovDone; if(!state.reading.yusupovDone) delete state.reading.yusupovDone; all(); persist(); return }
