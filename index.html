@@ -1486,7 +1486,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       {pre:1,name:'Капучино на овсяном молоке, маленький',k:100,p:2,f:5,c:12},
       {pre:1,name:'Яйцо варёное, 1 шт.',note:'≈55 г',k:78,p:6,f:5,c:0},
       {pre:1,slot:'@l',name:'Индейка на пару с картофелем, брокколи и соусом карри (Лонживити), целиком 250 г',note:'по карточке блюда: 418 ккал, Б 34, Ж 24, У 17',k:418,p:34,f:24,c:17},
-      {pre:1,name:'Ленивый кебаб из говядины, 10 г',note:'по карточке: 300 г — 680 ккал, Б 26, Ж 49, У 34; 10 г — 1/30',k:23,p:1,f:2,c:1}]
+      {pre:1,name:'Ленивый кебаб из говядины, 10 г',note:'по карточке: 300 г — 680 ккал, Б 26, Ж 49, У 34; 10 г — 1/30',k:23,p:1,f:2,c:1},
+      {pre:1,slot:'@d',name:'Ужин: филе на пару 70 г, шпинат 40 г, гречка 100 г',note:'филе (куриное или индейки) на пару ~130 ккал/100 г — 91 ккал, Б 18; шпинат отварной — 9 ккал; гречка 100 г — 110 ккал, Б 4',k:210,p:23,f:3,c:23}]
   };
   // норма белка: 56 кг × 1,6 г/кг ≈ 90 г (силовые 3 раза в неделю, дефицит калорий)
   var PROT_GOAL=90;
@@ -1516,7 +1517,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     return p;
   }
   function flogFor(key){
-    var pre=(FLOG[key]||[]).map(function(e){ if(e.slot!=='@b'&&e.slot!=='@l') return e; var m=foodDay(key).meals[e.slot==='@b'?0:1]; return Object.assign({},e,{slot:m?m.id:undefined}) });
+    var pre=(FLOG[key]||[]).map(function(e){ if(!/^@/.test(e.slot||'')) return e; var ms=foodDay(key).meals, m=e.slot==='@b'?ms[0]:e.slot==='@l'?ms[1]:ms.filter(function(x){ return /Ужин/.test(x.name) })[0]; return Object.assign({},e,{slot:m?m.id:undefined}) });
     return pre.concat((state.flog&&state.flog[key])||[]);
   }
   function renderFood(){
