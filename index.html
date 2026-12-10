@@ -406,7 +406,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
         <span class="status" id="artStatus">по плану</span>
       </div>
       <div class="ctrack"><div id="artFill" style="width:0"></div></div>
-      <div class="cnums"><span id="artDone">0 из 11 тем</span><span>финиш 24 янв</span></div>
+      <div class="cnums"><span id="artDone">0 из 11 тем</span><span>финиш 31 янв</span></div>
       <p class="sub" id="artNow" style="margin:0"></p>
       <div class="topics" id="topics"></div>
       <div><a class="btn" href="https://apps.openedu.ru/learning/course/course-v1:hse+ART+2022/block-v1:hse+ART+2022+type@sequential+block@4140cf9334694750ab1ffbaab672ed80/block-v1:hse+ART+2022+type@vertical+block@badb5f5a066b47bfbbfa9590accd8a56" target="_blank" rel="noopener">Открыть курс ↗</a></div>
@@ -417,7 +417,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
         <span class="status" id="phStatus">по плану</span>
       </div>
       <div class="ctrack"><div id="phFill" style="width:0"></div></div>
-      <div class="cnums"><span id="phDone">0 из 15 тем</span><span>финиш 28 фев</span></div>
+      <div class="cnums"><span id="phDone">0 из 15 тем</span><span>финиш 7 мар</span></div>
       <p class="sub" id="phNow" style="margin:0"></p>
       <div class="topics" id="phTopics"></div>
       <div class="btns"><a class="btn" href="https://openedu.ru/course/hse/PHIL/" target="_blank" rel="noopener">Открыть курс ↗</a><a class="btn ghost" href="https://www.youtube.com/playlist?list=PLm4edsJMubIdEeze31p-JGaP4uBahnoy3" target="_blank" rel="noopener">Лекции на YouTube ↗</a></div>
@@ -556,13 +556,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <li>Курс ВШЭ на «Открытом образовании»: 15 тем от античности до философии искусства, около 4 часов в неделю. Смотреть лекции бесплатно; платить (3 600 ₽) нужно только за сертификат с экзаменом. Курс открыт до 31 декабря 2029.</li>
       <li><b>Пн–чт, метро домой</b>: лекции курса, их можно смотреть или слушать в наушниках. <b>Вт и чт, метро на работу</b>: Рассел, глава к теме недели. <b>Конспект и тест, 45 минут</b>: в день без тренировки ближе к концу недели. Одна тема в неделю.</li>
       <li>Античность и Средневековье идут в одни недели с историей искусства, так два курса дополняют друг друга.</li>
-      <li>28 декабря – 3 января перерыв, как и у истории искусства. Финиш 28 февраля 2027, всего около 55–60 часов.</li></ul></div>
+      <li>28 декабря – 3 января перерыв, как и у истории искусства. Финиш 7 марта 2027 (сдвинут на неделю из-за больничного 1–9 декабря), всего около 55–60 часов.</li></ul></div>
     <div class="gcard" style="--c:var(--violet-soft)"><h3>История искусства · как учиться</h3><ul>
       <li>Курс ВШЭ: 11 тем, по плану авторов 1–2 часа в неделю. Записываться и сдавать можно до 31 октября 2030, но лучше держать темп: одна тема в неделю.</li>
       <li><b>Пн, ср, пт, метро на работу</b>: Гомбрих, глава к эпохе недели. Сначала дочитать мемуары Юсупова, потом начинать Гомбриха.</li>
       <li><b>Одно занятие в неделю, 1,5 часа</b>, лучше в выходной без тренировки: лекции темы и тест (здесь нужны картинки, поэтому дома). Отметьте тему в трекере.</li>
       <li>28 декабря – 3 января нет новой темы: можно догнать пропущенное или отдохнуть.</li>
-      <li>Финиш 24 января 2027, всего около 18–22 часов.</li></ul></div>
+      <li>Финиш 31 января 2027 (сдвинут на неделю из-за больничного 1–9 декабря), всего около 18–22 часов.</li></ul></div>
     <div class="gcard" style="--c:var(--pink)"><h3>Правила</h3><ul>
       <li>Микротоки 5 раз в неделю первые 2 месяца, потом достаточно 3.</li>
       <li>Ретинол начинайте с 2–3 вечеров; если кожа спокойна через месяц, можно чаще.</li>
@@ -745,9 +745,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(ph==='pms'&&t==='D') return {type:'D',note:'перед месячными: кардио спокойно, бассейн в удовольствие'};
     return {type:t,note:PHASES[ph][1]};
   }
+  // больничный: 1–9 декабря 2026 (сообщила 10.12). В эти дни ни работы, ни учёбы, ни тренировок — только минимальный уход и сон
+  var SICK=[['2026-12-01','2026-12-09']];
+  function isSick(key){ return SICK.some(function(r){ return key>=r[0]&&key<=r[1] }) }
   // перенос тренировок: откуда → куда
   var WK_MOVE={'2026-11-07':'2026-11-06'};
   function workoutFor(key){
+    if(isSick(key)) return null;
     for(var f in WK_MOVE){ if(WK_MOVE[f]===key) return baseWorkout(f) }
     if(WK_MOVE[key]) return null;
     return baseWorkout(key);
@@ -758,7 +762,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(key<WK_START) return null;
     if(key>=WK_FIXED){
       if(WK_DAYS.indexOf(parse(key).getDay())<0) return null;
-      var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0) n++ }
+      var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0&&!isSick(iso(d))) n++ }
       var before=0; for(var d2=parse(WK_START); iso(d2)<WK_FIXED; d2=add(d2,2)) before++;
       return ROT[(before+n)%ROT.length];
     }
@@ -785,9 +789,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   // курс «Введение в историю искусства» (ВШЭ): тема → срок (воскресенье)
   var TOPICS=[
     ['Античность, ч. 1','2026-11-08'],['Античность, ч. 2','2026-11-15'],['Раннее Средневековье','2026-11-22'],
-    ['Высокое Средневековье','2026-11-29'],['XIV век','2026-12-06'],['XV век','2026-12-13'],['XVI век','2026-12-20'],
-    ['XVII век','2026-12-27'],['XVIII век','2027-01-10'],['XIX век','2027-01-17'],['XX век','2027-01-24']];
-  var BREAK=['2026-12-28','2027-01-03'], STUDY_FROM='2026-11-04', STUDY_TO='2027-01-24';
+    ['Высокое Средневековье','2026-11-29'],['XIV век','2026-12-13'],['XV век','2026-12-20'],['XVI век','2026-12-27'],
+    ['XVII век','2027-01-10'],['XVIII век','2027-01-17'],['XIX век','2027-01-24'],['XX век','2027-01-31']];
+  // 10.12: больничный 1–9 декабря — все темы с XIV века сдвинуты на неделю (было: финиш 24 января)
+  var BREAK=['2026-12-28','2027-01-03'], STUDY_FROM='2026-11-04', STUDY_TO='2027-01-31';
   // индекс темы недели для даты: -1 = каникулы, null = вне курса
   function topicFor(key){
     if(key<STUDY_FROM||key>STUDY_TO) return null;
@@ -798,12 +803,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   // курс «Философия: расширенный курс» (ВШЭ): тема → срок (воскресенье)
   var PHIL=[
     ['Что такое философия','2026-11-15'],['Досократики','2026-11-22'],['Сократ, Платон, Аристотель','2026-11-29'],
-    ['Эллинизм','2026-12-06'],['Средние века','2026-12-13'],['Возрождение','2026-12-20'],['Новое время','2026-12-27'],
-    ['Немецкая классическая философия','2027-01-10'],['XIX век: основные течения','2027-01-17'],['XX век: основные течения','2027-01-24'],
-    ['Этика. Философия сознания','2027-01-31'],['Политическая философия. Философия ИИ','2027-02-07'],
-    ['Философия языка. Философия истории','2027-02-14'],['Философия науки. Континентальная философия','2027-02-21'],
-    ['Философия искусства. Философия религии','2027-02-28']];
-  var PH_FROM='2026-11-09', PH_TO='2027-02-28';
+    ['Эллинизм','2026-12-13'],['Средние века','2026-12-20'],['Возрождение','2026-12-27'],['Новое время','2027-01-10'],
+    ['Немецкая классическая философия','2027-01-17'],['XIX век: основные течения','2027-01-24'],['XX век: основные течения','2027-01-31'],
+    ['Этика. Философия сознания','2027-02-07'],['Политическая философия. Философия ИИ','2027-02-14'],
+    ['Философия языка. Философия истории','2027-02-21'],['Философия науки. Континентальная философия','2027-02-28'],
+    ['Философия искусства. Философия религии','2027-03-07']];
+  // 10.12: после больничного темы с «Эллинизма» сдвинуты на неделю (было: финиш 28 февраля)
+  var PH_FROM='2026-11-09', PH_TO='2027-03-07';
   function philFor(key){
     if(key<PH_FROM||key>PH_TO) return null;
     if(key>=BREAK[0]&&key<=BREAK[1]) return -1;
@@ -812,7 +818,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   // рабочие дни: пн–пт (график плавающий, поэтому в будни шаги привязаны к якорям: метро, обед, дом)
   var WORKDAYS=[1,2,3,4,5];
-  function isWork(wd,key){ if(key&&!DAYS[key]&&(state.shift[key]||schedOf(key))) return shiftOf(key)!=='off'; return WORKDAYS.indexOf(wd)>=0 }
+  function isWork(wd,key){ if(key&&isSick(key)) return false; if(key&&!DAYS[key]&&(state.shift[key]||schedOf(key))) return shiftOf(key)!=='off'; return WORKDAYS.indexOf(wd)>=0 }
   function philStep(wd,key){
     var ti=philFor(key); if(ti===null||ti===-1) return null;
     var name='Тема '+(ti+1)+': '+PHIL[ti][0];
@@ -823,7 +829,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   // дома за неделю: история искусства (90 мин), конспект философии (45 мин), 2 урока «Полиглота» (45 мин).
   // По одному в день. С 1 декабря в день зала тоже один урок, остальное — в свободные дни.
   var WPLAN={};
-  function special(key){ var o=DAYS[key]; return !!o }
+  function special(key){ var o=DAYS[key]; return !!o||isSick(key) }
   function weekPlan(mon){
     if(WPLAN[mon]) return WPLAN[mon];
     var days=[], p={}; for(var i=0;i<7;i++){ var k=iso(add(parse(mon),i)); days.push(k); p[k]=[] }
@@ -871,7 +877,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   var ITAD=null;
   function itaDates(){ if(ITAD) return ITAD; var r=[], m=monday(parse(ITA_FROM)), g=0; while(r.length<ITA_N&&g<60){ var p=weekPlan(iso(m)); Object.keys(p).sort().forEach(function(k){ if(p[k].indexOf('it')>=0&&r.length<ITA_N) r.push(k) }); m=add(m,7); g++ } ITAD=r; return r }
   function duoStep(wd,key){
-    if(!key||key<DUO_FROM) return null;
+    if(!key||key<DUO_FROM||isSick(key)) return null;
     if(isWork(wd,key)&&!DAYS[key]) return {id:'duo',time:'метро',dur:10,t:'Duolingo: итальянский',hint:'последние 10 минут дороги домой: 1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
     return {id:'duo',time:'днём',dur:10,t:'Duolingo: итальянский',hint:'1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
   }
@@ -961,6 +967,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   // 7–15: выход 6:00, сборы 15 мин → подъём 5:45. Вечерняя смена (по графику 15–23, по факту с 14:45): выход 13:30, дома ≈ 0:30.
   function fmtM(m){ m=((Math.round(m)%1440)+1440)%1440; return Math.floor(m/60)+':'+String(m%60).padStart(2,'0') }
   function shiftSpan(key){ // [начало, конец] в минутах или null
+    if(isSick(key)) return null;
     var man=state.shift[key]; if(man) return man==='off'?null:(man==='e'?[900,1380]:[420,900]);
     var o=DAYS[key]; if(o){ if(/7–15/.test(o.label)) return [420,900]; if(/15–23/.test(o.label)) return [900,1380]; return null }
     var sc=schedOf(key); if(sc&&sc.t) return [Math.round(sc.a*60),Math.round(sc.b*60)];
@@ -991,6 +998,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   function stepsRaw(wd,key){
     var s=stepsBase(wd,key); if(!key) return s;
+    if(isSick(key)) return [{part:'Утро'}].concat(s.filter(function(x){ return x.id==='m_clean' }),[{part:'Вечер'}],s.filter(function(x){ return x.id==='e_clean'||x.id==='e_cream' }));
     if(DAYS[key]) return customDay(wd,key,DAYS[key]);
     var at=s.findIndex(function(x){return x.part==='Вечер'});
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
@@ -1112,7 +1120,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     renderCycle();
     var box=$('shiftCard'); if(!box) return;
     var key=iso(sel), sc=schedOf(key), man=state.shift[key], o=DAYS[key], c, big, note='', lab='Смена';
-    if(man&&!(sc&&((man==='off')===!sc.t))){ big=man==='off'?'Выходной':SHN[man].replace('Смена ',''); note='выбрано вручную в «Питании»'; }
+    if(isSick(key)){ big='Больничный'; note='1–9 декабря: только отдых и минимальный уход' }
+    else if(man&&!(sc&&((man==='off')===!sc.t))){ big=man==='off'?'Выходной':SHN[man].replace('Смена ',''); note='выбрано вручную в «Питании»'; }
     else if(sc&&sc.t){ big=sc.t; note=sc.note }
     else if(sc){ big=sc.note?'Без смены':'Выходной'; note=sc.note }
     else if(o){ big=o.label.charAt(0).toUpperCase()+o.label.slice(1); lab='День' }
@@ -1449,6 +1458,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   }
   function gymBlocked(key){ var sc=schedOf(key); return !!(sc&&sc.t&&!state.shift[key]&&sc.a<11&&sc.b>17) } // зал 9–17: ни до, ни после
   function shiftOf(key){
+    if(isSick(key)) return 'off';
     if(state.shift[key]) return state.shift[key];
     var o=DAYS[key], wd=parse(key).getDay();
     if(o){ if(/7–15/.test(o.label)) return 'm'; if(/15–23/.test(o.label)) return 'e'; return 'off' }
@@ -1564,13 +1574,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     if(!$('pgWeekStrip')) return;
     if(!pgSel){ pgSel=today; pgWeek=monday(today) }
     var tk=iso(today), start=state.start||'2026-11-04', wh='';
-    for(var i=0;i<7;i++){ var d=add(pgWeek,i), k=iso(d), fut=k>tk||k<start, v=fut?null:pgPctDay(k), lv=v===null?'':(v>=0.9?4:v>=0.65?3:v>=0.35?2:v>0?1:0);
-      wh+='<button class="wd pgwd" type="button" data-pgsel="'+k+'" aria-pressed="'+(k===iso(pgSel))+'"'+(k===tk?' aria-current="date"':'')+'><span class="n">'+WDN[d.getDay()]+'</span><span class="d">'+d.getDate()+'</span><span class="pv l'+lv+'">'+(v===null?'—':Math.round(v*100)+'%')+'</span></button>' }
+    for(var i=0;i<7;i++){ var d=add(pgWeek,i), k=iso(d), fut=k>tk||k<start||isSick(k), v=fut?null:pgPctDay(k), lv=v===null?'':(v>=0.9?4:v>=0.65?3:v>=0.35?2:v>0?1:0);
+      wh+='<button class="wd pgwd" type="button" data-pgsel="'+k+'" aria-pressed="'+(k===iso(pgSel))+'"'+(k===tk?' aria-current="date"':'')+'><span class="n">'+WDN[d.getDay()]+'</span><span class="d">'+d.getDate()+'</span><span class="pv l'+lv+'">'+(isSick(k)?'Б':v===null?'—':Math.round(v*100)+'%')+'</span></button>' }
     $('pgWeekStrip').innerHTML=wh;
     var e=add(pgWeek,6); $('pgWeekLab').textContent=pgWeek.getDate()+' '+MSH[pgWeek.getMonth()]+' – '+e.getDate()+' '+MSH[e.getMonth()];
     var key=iso(pgSel), box=$('pgDayBox');
     $('pgDayTitle').textContent=pgSel.getDate()+' '+MONTHS[pgSel.getMonth()]+', '+WDFULL[pgSel.getDay()];
-    if(key>tk||key<start){ box.innerHTML='<p class="sub" style="margin:0">'+(key>tk?'Этот день ещё впереди.':'До старта плана.')+'</p>'; return }
+    if(key>tk||key<start||isSick(key)){ box.innerHTML='<p class="sub" style="margin:0">'+(isSick(key)?'Больничный: этот день в статистике не учитывается.':key>tk?'Этот день ещё впереди.':'До старта плана.')+'</p>'; return }
     var miss=[], o=pgDay(key,miss), v=pgAvg(o), pe=key>=FOOD_START?Math.round(protEaten(key)):null, wl=state.water[key]||0, wg=waterGoal(key);
     var h='<div class="pgdtop"><div class="big" style="font-size:48px">'+Math.round(v*100)+'%</div><div class="sub" style="margin:0">'+(v>=0.999?'Всё сделано. Отличный день.':v>=0.8?'Сильный день.':key===tk?'День ещё идёт.':'Без самокритики: завтра новый день.')+'</div></div>';
     h+='<div class="pgnorm"><div style="--c:var(--brown)"><b>'+(pe===null?'—':pe)+'<small> / '+PROT_GOAL+' г</small></b><span>белок</span><div class="fbar"><i style="width:'+(pe===null?0:Math.min(100,pe/PROT_GOAL*100))+'%;background:var(--brown)"></i></div></div>'+
@@ -1581,10 +1591,10 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     h+='<div class="btns"><button class="btn" type="button" data-pday="'+key+'" style="border:0;cursor:pointer;background:var(--teal)">Открыть день в расписании</button></div>';
     box.innerHTML=h;
   }
-  function pgSum(days){ var tot={}, all=[0,0]; days.forEach(function(k){ var o=pgDay(k); Object.keys(o).forEach(function(c){ var x=tot[c]||(tot[c]=[0,0]); x[0]+=o[c][0]; x[1]+=o[c][1]; all[0]+=o[c][0]; all[1]+=o[c][1] }) }); return {cat:tot,all:all} }
+  function pgSum(days){ var tot={}, all=[0,0]; days.forEach(function(k){ if(isSick(k)) return; var o=pgDay(k); Object.keys(o).forEach(function(c){ var x=tot[c]||(tot[c]=[0,0]); x[0]+=o[c][0]; x[1]+=o[c][1]; all[0]+=o[c][0]; all[1]+=o[c][1] }) }); return {cat:tot,all:all} }
   // общий % = среднее по сферам, чтобы десяток шагов ухода не перевешивал одну тренировку
   function pgAvg(o){ var ks=Object.keys(o).filter(function(c){ return o[c][0] }); if(!ks.length) return 0; var t=0; ks.forEach(function(c){ t+=o[c][1]/o[c][0] }); return t/ks.length }
-  function pgPctDay(k){ return pgAvg(pgDay(k)) }
+  function pgPctDay(k){ return isSick(k)?null:pgAvg(pgDay(k)) }
   function pgRange(from,to){ var r=[]; for(var d=parse(from); iso(d)<=to; d=add(d,1)) r.push(iso(d)); return r }
   function renderProgress(){
     if(!$('pgPct')) return;
@@ -1604,8 +1614,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
         dl.textContent=(df>0?'▲ на '+df+' п.п. лучше':df<0?'▼ на '+(-df)+' п.п. ниже':'так же, как')+' прошлого периода ('+pp+'%)'; dl.className='pgdelta'+(df>0?' pg-up':df<0?' pg-dn':'') } }
     // серии по всем дням с начала
     var allDays=pgRange(start,tk), cur=0, best=0, run=0, full=0, pcts={};
-    allDays.forEach(function(k){ var v=pgPctDay(k); pcts[k]=v; if(days.indexOf(k)>=0&&v>=0.999) full++; if(v>=0.8){ run++; if(run>best) best=run } else run=0 });
-    for(var i=allDays.length-1;i>=0;i--){ var k=allDays[i]; if(pcts[k]>=0.8) cur++; else if(k===tk) continue; else break }
+    allDays.forEach(function(k){ var v=pgPctDay(k); pcts[k]=v; if(v===null) return; if(days.indexOf(k)>=0&&v>=0.999) full++; if(v>=0.8){ run++; if(run>best) best=run } else run=0 });
+    for(var i=allDays.length-1;i>=0;i--){ var k=allDays[i]; if(pcts[k]===null) continue; if(pcts[k]>=0.8) cur++; else if(k===tk) continue; else break }
     $('pgStreak').textContent=cur; $('pgBest').textContent=best; $('pgFull').textContent=full;
     // по сферам
     var rows=PG_CAT.filter(function(c){ return S.cat[c.k]&&S.cat[c.k][0] }).map(function(c){ var x=S.cat[c.k]; return {c:c,p:Math.round(x[1]/x[0]*100),x:x} });
@@ -1624,6 +1634,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       if(d.getMonth()!==lastM&&(d.getDay()===1)){ lastM=d.getMonth(); h+='<div class="mlab">'+['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][lastM]+'</div>' }
       if(k2<start){ h+='<button type="button" class="fut" tabindex="-1" aria-hidden="true"></button>'; continue }
       if(k2>tk){ h+='<button type="button" class="fut" tabindex="-1" aria-label="'+d.getDate()+' '+MSH[d.getMonth()]+': впереди">'+d.getDate()+'</button>'; continue }
+      if(pcts[k2]===null){ h+='<button type="button" class="fut" data-pday="'+k2+'" aria-label="'+d.getDate()+' '+MSH[d.getMonth()]+': больничный">Б</button>'; continue }
       var v=pcts[k2], lv=v>=0.9?4:v>=0.65?3:v>=0.35?2:v>0?1:0;
       h+='<button type="button" class="l'+lv+'" data-pday="'+k2+'"'+(k2===tk?' aria-current="date"':'')+' aria-label="'+d.getDate()+' '+MSH[d.getMonth()]+': '+Math.round(v*100)+'%">'+d.getDate()+'</button>';
     }
