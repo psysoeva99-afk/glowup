@@ -1484,7 +1484,9 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     // 10.12: завтрак из чата; slot '@b' = первый приём пищи дня (зависит от смены)
     '2026-12-10':[{pre:1,slot:'@b',name:'Салат: моцарелла мини «Маркет» 120 г, черри, руккола, 5 г бальзамика, 5 г оливкового масла',note:'моцарелла по упаковке 250 ккал/100 г (Б 16, Ж 20, У 1,5) — 300 ккал; черри ~100 г — 20; руккола ~30 г — 8; бальзамик 5 г — ~8; масло 5 г — 45',k:381,p:21,f:29,c:8},
       {pre:1,name:'Капучино на овсяном молоке, маленький',k:100,p:2,f:5,c:12},
-      {pre:1,name:'Яйцо варёное, 1 шт.',note:'≈55 г',k:78,p:6,f:5,c:0}]
+      {pre:1,name:'Яйцо варёное, 1 шт.',note:'≈55 г',k:78,p:6,f:5,c:0},
+      {pre:1,slot:'@l',name:'Индейка на пару с картофелем, брокколи и соусом карри (Лонживити), целиком 250 г',note:'по карточке блюда: 418 ккал, Б 34, Ж 24, У 17',k:418,p:34,f:24,c:17},
+      {pre:1,name:'Ленивый кебаб из говядины, 10 г',note:'по карточке: 300 г — 680 ккал, Б 26, Ж 49, У 34; 10 г — 1/30',k:23,p:1,f:2,c:1}]
   };
   // норма белка: 56 кг × 1,6 г/кг ≈ 90 г (силовые 3 раза в неделю, дефицит калорий)
   var PROT_GOAL=90;
@@ -1514,7 +1516,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     return p;
   }
   function flogFor(key){
-    var pre=(FLOG[key]||[]).map(function(e){ if(e.slot!=='@b') return e; var m=foodDay(key).meals[0]; return Object.assign({},e,{slot:m?m.id:undefined}) });
+    var pre=(FLOG[key]||[]).map(function(e){ if(e.slot!=='@b'&&e.slot!=='@l') return e; var m=foodDay(key).meals[e.slot==='@b'?0:1]; return Object.assign({},e,{slot:m?m.id:undefined}) });
     return pre.concat((state.flog&&state.flog[key])||[]);
   }
   function renderFood(){
