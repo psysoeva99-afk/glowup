@@ -402,7 +402,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
 .kc .kn small{font-size:18px;font-weight:300;color:var(--muted);letter-spacing:0}
 .kc .kl{font-size:15px;color:var(--muted);margin-top:8px}
 .kc .kh{font-size:13.5px;color:#3B9A5A;margin-top:2px}
-.kc .kh.over{color:var(--coral)}
+.kc .kh.over{color:var(--muted)}
 .ring{--p:0;--c:#3FAE6A;width:var(--s,96px);height:var(--s,96px);border-radius:50%;display:grid;place-items:center;position:relative;
   background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(140,130,170,.16) 0)}
 .ring::before{content:"";position:absolute;inset:var(--w,9px);border-radius:50%;background:var(--bg)}
@@ -1678,7 +1678,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     var e2=key>=FOOD_START?foodEaten(key):[0,0,0,0], pr=Math.round(e2[1]), kc=Math.round(e2[0]), ft=Math.round(e2[2]), cb=Math.round(e2[3]);
     function ring(id,v,g){ $(id).style.setProperty('--p',Math.min(100,v/g*100)) }
     $('fdKcal').innerHTML=kc+'<small> / '+KCAL_GOAL.toLocaleString('ru-RU')+'</small>'; ring('fdKring',kc,KCAL_GOAL);
-    var kl=KCAL_GOAL-kc, kle=$('fdKleft'); kle.className='kh'+(kl<0?' over':''); kle.textContent=kl>=0?'Ещё '+kl+' ккал до цели':'На '+(-kl)+' ккал больше цели';
+    var kl=KCAL_GOAL-kc, kle=$('fdKleft'); kle.className='kh'+(kl<0?' over':''); kle.textContent=kl>=0?'Ещё '+kl+' ккал до цели':'Норма набрана · +'+(-kl)+' ккал — это нормально';
     $('fdProt').innerHTML=pr+'г<small> / '+PROT_GOAL+'г</small>'; ring('fdPring',pr,PROT_GOAL);
     $('fdCarb').innerHTML=cb+'г<small> / '+CARB_GOAL+'г</small>'; ring('fdCring',cb,CARB_GOAL);
     $('fdFat').innerHTML=ft+'г<small> / '+FAT_GOAL+'г</small>'; ring('fdFring',ft,FAT_GOAL); $('fdFring').style.setProperty('--c',ft>FAT_GOAL?'#E0645A':'#3C7FD0');
