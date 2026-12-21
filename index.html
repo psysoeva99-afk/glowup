@@ -811,7 +811,12 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     H3:{t:'Дома: ягодицы, спина, кор',dur:40,icon:'home'},
     Y:{t:'Йога и растяжка',dur:25,icon:'lotus'},
     W:{t:'Прогулка 40 минут',dur:40,icon:'walk'},
-    P:{t:'Домашний пилатес',dur:30,icon:'lotus'}};
+    P:{t:'Домашний пилатес',dur:30,icon:'lotus'},
+    // с 22.12: бокс, йога и силовая — пн силовая, ср йога, пт бокс
+    S:{t:'Силовая в зале у дома',dur:50,icon:'dumbbell',gym:1},
+    YG:{t:'Йога: хатха для начинающих, Yogaspace',dur:90,icon:'lotus'},
+    BX:{t:'Бокс: группа начинающих, «Союз бокса»',dur:75,icon:'dumbbell'}};
+  var WK3='2026-12-22', WK3_DAY={1:'S',3:'YG',5:'BX'};
   var ROT=['A','H1','B','H2','C','H3','D','Y'];
   // цикл: старт месячных и длина (по Flo: прошлый цикл с 11 октября, следующие ждём 9 ноября)
   // 30.11: месячные начались 14 ноября, прошлые — 11 октября (по Flo). Длина = среднее по известным циклам + 29 дней (прогноз Flo) как ещё одно наблюдение
@@ -834,7 +839,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     var ph=cyclePhase(key), c=cycleDay(key);
     if(ph==='men'){
       if(c<=2) return {type:'Y',note:'1–2 день месячных: вместо '+(WT[t].gym?'зала':'силовой')+' йога и растяжка'};
-      var home={A:'H3',B:'H1',C:'H2',D:'W'}[t]; if(home) return {type:home,note:'месячные: вместо зала дома, вполсилы'};
+      var home={A:'H3',B:'H1',C:'H2',D:'W',S:'H1'}[t]; if(home) return {type:home,note:'месячные: вместо зала дома, вполсилы'};
       return {type:t,note:'месячные: вполсилы'};
     }
     if(ph==='pms'&&t==='D') return {type:'D',note:'перед месячными: кардио спокойно, бассейн в удовольствие'};
@@ -865,6 +870,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   var WK_FIXED='2026-12-01', WK_DAYS=[1,3,5];
   function baseWorkout(key){
     if(key<WK_START) return null;
+    if(key>=WK3) return WK3_DAY[parse(key).getDay()]||null;
     if(key>=WK_FIXED){
       if(WK_DAYS.indexOf(parse(key).getDay())<0) return null;
       var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0&&!offPlan(iso(d))) n++ }
@@ -881,11 +887,16 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     if(e.type==='D') hint+=weekend?' · дорожка 30–40 мин, бассейн 30 мин':' · в будни хватит дорожки 30–40 мин';
     else if(w.gym||e.type.charAt(0)==='H') hint+=' · разминка 10 мин, в конце растяжка';
     if(e.type==='P') hint+=' · видео в «Гиде» → «Любимые тренировки»';
+    if(e.type==='S') hint+=' · программа из 4–5 упражнений, записывай веса · разминка 10 мин';
+    if(e.type==='YG') hint+=' · Пятницкая, 13, стр. 1, 3 этаж (м. Новокузнецкая) · скажи преподавателю, что начинающая';
+    if(e.type==='BX') hint+=' · Угличская, 12, стр. 2 · время группы уточнить в клубе';
     if(e.type==='Y') hint+=' · программа в «Гиде»'+(cyclePhase(key)==='men'?', вариант для месячных':'');
     var time;
     if(w.gym){ var sf=shiftOf(key);
       time=(o&&o.wkTime)?o.wkTime:(weekend||sf==='off'?'13:00':(sf==='e'?'10:00':'15:30'));
       if(o&&o.wkHint) hint+=' · '+o.wkHint; else if(!weekend&&sf==='e') hint+=' · до смены, зал открыт с 9:00'; else if(!weekend&&sf==='m') hint+=' · сразу после смены, вход до 17:00' }
+    else if(e.type==='YG'){ time=shiftOf(key)==='m'?'20:15':'11:00'; if(shiftOf(key)==='e') hint+=' · после занятия трамваем на работу' }
+    else if(e.type==='BX'){ time=shiftOf(key)==='m'?'вечер':'утро' }
     else { time=(o&&o.wkTime&&!o.travelMorning)?o.wkTime:(weekend?'13:00':'вечер'); if(o&&o.wkType&&o.wkHint) hint+=' · '+o.wkHint }
     hint='тренировка '+(yrDoneBefore(key)+1)+'/'+YR_GOAL+' · '+hint;
     return {id:'wk',time:time,dur:(o&&o.wkDur)||((w.gym&&!weekend&&e.type==='D')?45:w.dur),t:w.t,hint:hint,icon:w.icon,c:w.gym?'var(--teal)':'var(--green)',tall:w.dur>=40};
