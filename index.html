@@ -844,7 +844,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   var SICK=[['2026-12-01','2026-12-09']];
   function isSick(key){ return SICK.some(function(r){ return key>=r[0]&&key<=r[1] }) }
   // режим «выбило»: только пол — сон, еда, умывание и вечерний уход. Праздники заранее, остальное — кнопкой на «Сегодня»
-  var FLOOR=[['2026-12-31','2027-01-03','праздники']];
+  var FLOOR=[['2026-12-31','2027-01-01','праздники']]; // 21.12: 2–3 января смены 15–23 по графику, перезапуск 2 января
   function floorWhy(key){ if(state.floor&&state.floor[key]) return 'выбило'; for(var i=0;i<FLOOR.length;i++) if(key>=FLOOR[i][0]&&key<=FLOOR[i][1]) return FLOOR[i][2]; return null }
   function isFloor(key){ return !!floorWhy(key) }
   function offPlan(key){ return isSick(key)||isFloor(key) }
