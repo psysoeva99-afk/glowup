@@ -16,7 +16,7 @@
 </head>
 <body></head><body>
 <title>Glow Up</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@200;300;400;500;600;700;800&amp;display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Layout: мобильное приложение в одну колонку (до 460px), неделя сверху, таймлайн дня, нижняя навигация */
@@ -327,6 +327,95 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .hrout .hf{color:var(--teal);font-weight:600;font-size:13px}.hrout span:not(.hf){color:var(--muted);font-size:12.5px}
 .pgtip{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.hb .ht i{transition:none}}
+
+/* ===== Стиль в духе ReBody (21.12): лавандово-розовый фон, «стеклянные» карточки, тонкие крупные цифры ===== */
+:root:not([data-theme="dark"]){
+  --bg:#F3F0FA; --surface:rgba(255,255,255,.66); --soft:rgba(236,232,246,.75); --fg:#23202E; --muted:#8C879A; --line:rgba(140,130,170,.18);
+  --violet:#7A6AF0; --violet-soft:#ECE8FD; --glass-b:rgba(255,255,255,.85); --glass-sh:0 10px 30px rgba(118,100,190,.10),0 1px 2px rgba(60,40,120,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131C;--surface:rgba(38,34,52,.62);--soft:rgba(60,54,80,.55);--line:rgba(200,190,240,.12);--glass-b:rgba(255,255,255,.08);--glass-sh:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#15131C;--surface:rgba(38,34,52,.62);--soft:rgba(60,54,80,.55);--line:rgba(200,190,240,.12);--glass-b:rgba(255,255,255,.08);--glass-sh:0 10px 30px rgba(0,0,0,.35)}
+body{background:
+  radial-gradient(120% 60% at 0% 0%,rgba(255,214,214,.55),transparent 60%),
+  radial-gradient(90% 60% at 100% 10%,rgba(205,190,255,.55),transparent 65%),
+  radial-gradient(120% 70% at 50% 100%,rgba(196,186,255,.45),transparent 70%),
+  var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(120% 60% at 0% 0%,rgba(120,70,110,.35),transparent 60%),radial-gradient(90% 60% at 100% 10%,rgba(90,70,170,.35),transparent 65%),var(--bg);background-attachment:fixed}}
+body::before{background:transparent}
+.card,.sheet,.water,.shiftc,.ccard,.course{background:var(--surface);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--glass-b);box-shadow:var(--glass-sh);border-radius:30px}
+h1{font-weight:600;font-size:30px;letter-spacing:-.025em}
+h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
+.part{color:var(--muted);letter-spacing:.08em}
+/* крупные цифры — тонкие, как у ReBody */
+.big,.st,.pgnorm b,.hsum b,.fs b,.wnum,#yrN,.cnum{font-weight:200!important;letter-spacing:-.03em}
+.big{font-size:64px}
+.pgnorm b{font-size:30px}.pgnorm b small,.big small{font-weight:400;font-size:14px;color:var(--muted);letter-spacing:0}
+.fs{background:var(--soft)}.fs b{color:var(--fg);font-size:28px}
+.hsum>div,.pgnorm>div,.pgtip{background:var(--soft);border:1px solid var(--glass-b)}
+/* неделя: выбранный день — мягкий серый кружок, а не цветной */
+.wd .n{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.wd .d{font-weight:600;font-size:17px}
+.wd[aria-pressed="true"] .d{background:rgba(120,110,150,.13);color:var(--fg);outline:0}
+.wd[aria-current="date"] .d{outline:0;color:var(--violet)}
+.wd[aria-current="date"][aria-pressed="true"] .d{color:var(--fg)}
+.weeknav button{background:var(--surface);border:1px solid var(--glass-b);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+/* кружки-быстрые кнопки: пастельные плитки */
+.qb .c{border-radius:22px;box-shadow:0 8px 20px rgba(118,100,190,.16)}
+/* шаги дня */
+.ck{border-width:1.8px}
+/* пилюли и кнопки */
+.chip{background:var(--soft);border:1px solid var(--glass-b)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn{background:#23202E;color:#fff;border-radius:999px}
+.htag,.pill{border-radius:999px}
+/* нижнее меню — «стеклянная» пилюля, активная вкладка на мягкой подложке */
+.bar5{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:1px solid var(--glass-b);border-radius:30px;box-shadow:0 12px 34px rgba(90,70,170,.16);padding:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar5{background:rgba(38,34,52,.72)}}
+.tab{border-radius:22px;padding:6px 0;color:#8C879A}
+.tab[aria-selected="true"]{background:rgba(120,110,150,.12);color:var(--fg)!important}
+.fab{background:#23202E;box-shadow:0 10px 26px rgba(35,32,46,.35)}
+/* поля ввода */
+.fadd input,input{background:var(--soft);border:1px solid var(--glass-b);border-radius:16px}
+.fadd button{background:#23202E;border-radius:16px}
+/* Health Score на «Сегодня» */
+.hsc{gap:14px}
+.hstop{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.hstop .ring{--s:108px;--w:8px;--c:#8E7CF3}
+.hstop .ring .ri{background:transparent;box-shadow:none;width:auto;height:auto;flex-direction:column;display:flex;align-items:center;color:var(--fg)}
+.hstop .ring b{font-size:40px;font-weight:200;line-height:1;letter-spacing:-.04em}
+.hstop .ring small{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.focus{display:flex;flex-direction:column;gap:3px;min-width:0}
+.focus .fl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D98326}
+.focus .ft{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.focus .fd{font-size:13px;color:var(--muted);line-height:1.35}
+.focus .fp{align-self:flex-start;margin-top:4px;background:rgba(217,131,38,.14);color:#B86A16;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.hsparts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hsparts>div{background:var(--soft);border:1px solid var(--glass-b);border-radius:18px;padding:9px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.hsparts span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsparts b{font-size:24px;font-weight:200;letter-spacing:-.03em;color:var(--c);line-height:1.1}
+.hsparts em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--c)}
+/* «Питание»: калории крупно с кольцом, под ними Б / У / Ж */
+.kc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.kc .kn{font-size:52px;font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.kc .kn small{font-size:18px;font-weight:300;color:var(--muted);letter-spacing:0}
+.kc .kl{font-size:15px;color:var(--muted);margin-top:8px}
+.kc .kh{font-size:13.5px;color:#3B9A5A;margin-top:2px}
+.kc .kh.over{color:var(--coral)}
+.ring{--p:0;--c:#3FAE6A;width:var(--s,96px);height:var(--s,96px);border-radius:50%;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(140,130,170,.16) 0)}
+.ring::before{content:"";position:absolute;inset:var(--w,9px);border-radius:50%;background:var(--bg)}
+.ring>*{position:relative}
+.ring .ri{width:calc(var(--s,96px) - 34px);height:calc(var(--s,96px) - 34px);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(90,70,170,.12);color:var(--c)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ring .ri{background:#2A2638}}
+.ring .ri svg{width:22px;height:22px}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mac>div{background:var(--surface);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--glass-b);box-shadow:var(--glass-sh);border-radius:24px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mac b{font-size:24px;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mac b small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0}
+.mac span{font-size:12.5px;color:var(--muted)}
+.mac .ring{--s:48px;--w:5px;align-self:flex-end;margin-top:6px}
+.mac .ring .ri{box-shadow:none;background:transparent;width:auto;height:auto}
+.mac .ring .ri svg{width:18px;height:18px}
 </style>
 
 <div class="app">
@@ -336,6 +425,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
       <div class="weeknav"><button id="prevW" aria-label="Предыдущая неделя">‹</button><button id="nextW" aria-label="Следующая неделя">›</button></div>
     </div>
     <div class="week" id="week"></div>
+    <div class="card hsc" id="hsCard"></div>
     <div class="quick">
       <button class="qb" data-go="skin"><span class="c" style="background:var(--green)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg></span><span>Дневник<br>кожи</span></button>
       <button class="qb" data-go="food"><span class="c" style="background:var(--olive)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"></path><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"></path></svg></span><span>Питание</span></button>
@@ -593,12 +683,15 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     </div>
     <div class="week" id="fdWeek"></div>
     <div class="card">
-      <div class="pgnorm">
-        <div><b id="fdProt">0<small> / 90 г</small></b><span>белок · норма 90 г (1,6 г на кг)</span><div class="fbar"><i id="fdProtBar" style="width:0;background:var(--brown)"></i></div></div>
-        <div><b id="fdKcal">0<small> / 1600</small></b><span>ккал съедено</span><div class="fbar"><i id="fdKcalBar" style="width:0;background:var(--olive)"></i></div></div>
-      </div>
-      <p class="sub" id="fdNote" style="margin:0;font-size:13px"></p>
+      <div class="kc"><div><div class="kn" id="fdKcal">0</div><div class="kl">Калории</div><div class="kh" id="fdKleft"></div></div>
+        <div class="ring" id="fdKring"><div class="ri"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div></div></div>
     </div>
+    <div class="mac">
+      <div><b id="fdProt">0</b><span>Белков</span><div class="ring" id="fdPring" style="--c:#E0645A"><div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z"/><circle cx="15" cy="11" r=".6" fill="currentColor"/></svg></div></div></div>
+      <div><b id="fdCarb">0</b><span>Углеводов</span><div class="ring" id="fdCring" style="--c:#D98326"><div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 14 10"/></svg></div></div></div>
+      <div><b id="fdFat">0</b><span>Жиров</span><div class="ring" id="fdFring" style="--c:#3C7FD0"><div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></div></div></div>
+    </div>
+    <p class="sub" id="fdNote" style="margin:-6px 6px 0;font-size:13px"></p>
     <div class="card" id="food">
       <div><h2>Меню · 1600 ккал</h2><p class="sub" id="fSub"></p></div>
       <div class="chips" id="fShift" role="group" aria-label="Смена"></div>
@@ -1116,7 +1209,42 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     decryptHealth(code).then(function(t){ healthHTML=t; try{ localStorage.setItem('glowup-hpw',code) }catch(e){} $('hMsg').textContent=''; paintHealth() })
       .catch(function(e){ $('hLock').hidden=false; $('hMsg').textContent=e&&e.message==='nocrypto'?'Этот браузер не умеет расшифровывать. Откройте сайт в Safari.':'Код не подошёл. Проверьте дефисы и буквы.' });
   }
+  // ---------- Health Score дня (как у ReBody, но из своих отметок): сон, активность, питание, режим ----------
+  function hsLabel(v){ return v>=85?'отлично':v>=70?'хорошо':v>=50?'средне':'слабо' }
+  function hsParts(key){
+    var r=rec(key), wd=parse(key).getDay(), tk=iso(today), past=key<tk, out={};
+    // сон — прошлая ночь: отмечен ли «Отбой» накануне
+    var yk=iso(add(parse(key),-1));
+    if(yk>=(state.start||'2026-11-04')&&!isSick(yk)){ var yr=rec(yk); out.sleep=yr.sleep?(bedAt(yk)-1440+480<=wakeAt(key)+5?92:75):45 }
+    // активность: тренировка по плану сделана; в день без тренировки — день отдыха
+    if(!isSick(key)){ var wk=workoutFor(key); out.act=wk===null?80:(r.wk?100:(past?20:35)) }
+    // питание: белок, калории и жиры относительно нормы
+    if(key>=FOOD_START&&!isSick(key)){ var e=foodEaten(key); if(e[0]>0){
+      var pP=Math.min(1,e[1]/PROT_GOAL), kD=Math.max(0,1-Math.abs(e[0]-KCAL_GOAL)/KCAL_GOAL), fP=e[2]<=FAT_GOAL?1:Math.max(0,1-(e[2]-FAT_GOAL)/FAT_GOAL);
+      out.food=Math.round(pP*45+kD*35+fP*20) } }
+    // режим: доля выполненного плана
+    var pv=pgPctDay(key); if(pv!==null) out.plan=Math.round(pv*100);
+    return out;
+  }
+  function renderScore(){
+    var box=$('hsCard'); if(!box) return;
+    var key=iso(sel), P=hsParts(key), ks=Object.keys(P), sc=ks.length?Math.round(ks.reduce(function(a,k){ return a+P[k] },0)/ks.length):0;
+    var names={sleep:['Сон','#4C78C8'],act:['Активность','#C9822B'],food:['Питание','#6BAA7E'],plan:['Режим','#8E7CF3']};
+    // фокус дня — самая слабая часть
+    var lo=ks.slice().sort(function(a,b){ return P[a]-P[b] })[0], f={l:'Фокус дня',t:'Всё идёт хорошо',d:'Продолжай в том же ритме',p:''};
+    var nk=iso(add(parse(key),1));
+    if(isSick(key)) f={l:'Больничный',t:'Отдыхай и восстанавливайся',d:'День не учитывается в статистике',p:''};
+    else if(lo==='sleep'||(!lo)){ f={l:'Фокус дня',t:'Уснуть до '+fmtM(bedAt(key)),d:'чтобы выспаться к подъёму в '+fmtM(wakeAt(nk)),p:''} }
+    else if(lo==='act'){ var w=effWorkout(key); f={l:'Фокус дня',t:w?WT[w.type].t:'Прогулка 20 минут',d:w?'по плану на сегодня':'день отдыха: лёгкое движение помогает восстановиться',p:''} }
+    else if(lo==='food'){ var e=foodEaten(key); f=e[1]<PROT_GOAL?{l:'Фокус дня',t:'Добрать белок',d:'ещё '+Math.round(PROT_GOAL-e[1])+' г: творог, рыба, птица, яйца',p:Math.round(e[1])+' из '+PROT_GOAL+' г'}:e[2]>FAT_GOAL?{l:'Фокус дня',t:'Полегче с жирным',d:'жиров уже '+Math.round(e[2])+' г при норме до '+FAT_GOAL,p:''}:{l:'Фокус дня',t:'Держать калории',d:'до цели '+Math.max(0,KCAL_GOAL-Math.round(e[0]))+' ккал',p:''} }
+    else if(lo==='plan'){ var miss=[]; pgDay(key,miss); f={l:'Фокус дня',t:miss.length?'Ещё '+miss.length+' '+plural(miss.length,'дело','дела','дел'):'План выполнен',d:miss.length?miss.slice(0,2).map(function(m){ return m[1] }).join(', '):'можно отдыхать',p:''} }
+    var key0=key===iso(today)?'сегодня':sel.getDate()+' '+MSH[sel.getMonth()];
+    box.innerHTML='<div class="hstop"><div class="ring" style="--p:'+sc+'"><div class="ri"><b>'+(ks.length?sc:'—')+'</b><small>Health Score</small></div></div>'+
+      '<div class="focus"><span class="fl">✦ '+f.l+'</span><span class="ft">'+esc(f.t)+'</span><span class="fd">'+esc(f.d)+'</span>'+(f.p?'<span class="fp">'+f.p+'</span>':'')+'</div></div>'+
+      '<div class="hsparts">'+['sleep','act','food','plan'].map(function(k){ var c=names[k][1], v=P[k]; return '<div style="--c:'+c+'"><span>'+names[k][0]+'</span><b>'+(v===undefined?'—':v)+'</b><em>'+(v===undefined?'нет данных':hsLabel(v))+'</em></div>' }).join('')+'</div>';
+  }
   function renderShift(){
+    renderScore();
     renderCycle();
     var box=$('shiftCard'); if(!box) return;
     var key=iso(sel), sc=schedOf(key), man=state.shift[key], o=DAYS[key], c, big, note='', lab='Смена';
@@ -1501,11 +1629,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
   };
   // норма белка: 56 кг × 1,6 г/кг ≈ 90 г (силовые 3 раза в неделю, дефицит калорий)
   var PROT_GOAL=90;
-  function foodEaten(key){ // [ккал, белок]
-    var fd=foodDay(key), r=state.food[key]||{}, log=flogFor(key), rp={}, k=0, p=0;
-    log.forEach(function(e){ if(e.slot) rp[e.slot]=1; k+=e.k||0; p+=e.p||0 });
-    fd.meals.forEach(function(m){ if(r[m.id]&&!rp[m.id]){ var t=sumD(m.fx.concat(m.ids)); k+=t[0]; p+=t[1] } });
-    return [k,p];
+  // нормы на день: 1600 ккал, белок 90 г, жиры до 60 г (20–35% калорий), углеводы ≈ остаток
+  var KCAL_GOAL=1600, FAT_GOAL=60, CARB_GOAL=190;
+  function foodEaten(key){ // [ккал, белок, жиры, углеводы]
+    var fd=foodDay(key), r=state.food[key]||{}, log=flogFor(key), rp={}, k=0, p=0, f=0, c=0;
+    log.forEach(function(e){ if(e.slot) rp[e.slot]=1; k+=e.k||0; p+=e.p||0; f+=e.f||0; c+=e.c||0 });
+    fd.meals.forEach(function(m){ if(r[m.id]&&!rp[m.id]){ var t=sumD(m.fx.concat(m.ids)); k+=t[0]; p+=t[1]; f+=t[2]; c+=t[3] } });
+    return [k,p,f,c];
   }
   function renderFoodHead(){
     if(!$('fdWeek')) return;
@@ -1515,9 +1645,13 @@ th{color:var(--muted);font-weight:600;font-size:12px}
     $('fdWeek').innerHTML=wh;
     $('fdTitle').innerHTML='Питание';
     $('fdSub').textContent=sel.getDate()+' '+MONTHS[sel.getMonth()]+', '+WDFULL[sel.getDay()];
-    var e2=key>=FOOD_START?foodEaten(key):[0,0], pr=Math.round(e2[1]), kc=Math.round(e2[0]);
-    $('fdProt').innerHTML=pr+'<small> / '+PROT_GOAL+' г</small>'; $('fdProtBar').style.width=Math.min(100,pr/PROT_GOAL*100)+'%';
-    $('fdKcal').innerHTML=kc+'<small> / 1600</small>'; $('fdKcalBar').style.width=Math.min(100,kc/1600*100)+'%';
+    var e2=key>=FOOD_START?foodEaten(key):[0,0,0,0], pr=Math.round(e2[1]), kc=Math.round(e2[0]), ft=Math.round(e2[2]), cb=Math.round(e2[3]);
+    function ring(id,v,g){ $(id).style.setProperty('--p',Math.min(100,v/g*100)) }
+    $('fdKcal').innerHTML=kc+'<small> / '+KCAL_GOAL.toLocaleString('ru-RU')+'</small>'; ring('fdKring',kc,KCAL_GOAL);
+    var kl=KCAL_GOAL-kc, kle=$('fdKleft'); kle.className='kh'+(kl<0?' over':''); kle.textContent=kl>=0?'Ещё '+kl+' ккал до цели':'На '+(-kl)+' ккал больше цели';
+    $('fdProt').innerHTML=pr+'г<small> / '+PROT_GOAL+'г</small>'; ring('fdPring',pr,PROT_GOAL);
+    $('fdCarb').innerHTML=cb+'г<small> / '+CARB_GOAL+'г</small>'; ring('fdCring',cb,CARB_GOAL);
+    $('fdFat').innerHTML=ft+'г<small> / '+FAT_GOAL+'г</small>'; ring('fdFring',ft,FAT_GOAL); $('fdFring').style.setProperty('--c',ft>FAT_GOAL?'#E0645A':'#3C7FD0');
     $('fdNote').textContent=pr>=PROT_GOAL?'Норма белка на день выполнена.':'Белка ещё '+(PROT_GOAL-pr)+' г: творог, яйца, птица, рыба или протеиновые панкейки. Под датами — белок за каждый день.';
   }
   function protEaten(key){
