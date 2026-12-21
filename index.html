@@ -1148,7 +1148,8 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     var ph=phaseOf(key), a=eveAct(wd,ph);
     var s=[{part:'Утро'},
       {id:'m_clean',time:'утро',dur:2,t:'Умывание',hint:'мягкий гель, тёплая вода',icon:'drop',c:'var(--blue)'}];
-    if(has('bear')&&MC.indexOf(wd)>=0) s.push({id:'mc',time:'',dur:5,t:'Микротоки Coolboxbeauty',hint:'3–5 мин на алоэ-геле, снизу вверх и от центра к ушам; потом гель смыть',icon:'bolt',c:'var(--navy)',tall:true});
+    if(false&&has('bear')&&MC.indexOf(wd)>=0) // 21.12: микротоки убраны — не делает
+    s.push({id:'mc',time:'',dur:5,t:'Микротоки Coolboxbeauty',hint:'3–5 мин на алоэ-геле, снизу вверх и от центра к ушам; потом гель смыть',icon:'bolt',c:'var(--navy)',tall:true});
     s.push({id:'ess',time:'',dur:1,t:'Эссенция NUNKORO',hint:'немного в ладони и вбить в лицо',icon:'drop',c:'var(--plum)'});
     if(amVita(wd,ph)) s.push({id:'vitc',time:'',dur:2,t:'VT Vita-Light Reedle Shot',hint:'витамин C с микроиглами: тонкий слой, лёгкое покалывание — это нормально',icon:'citrus',c:'var(--yellow)'});
     else if(amDrain(wd,ph)) s.push({id:'vitc',time:'',dur:1,t:'Angiopharm Drainage Serum',hint:'2–3 капли после микротоков: кофеин и троксерутин против отёков. В ней тоже ниацинамид, поэтому Anua сегодня не нужна',icon:'citrus',c:'var(--yellow)'});
@@ -1339,7 +1340,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   function renderTrackers(){
     var end=add(weekStart,6);
     $('trWeek').textContent='Неделя '+weekStart.getDate()+' '+MSH[weekStart.getMonth()]+' – '+end.getDate()+' '+MSH[end.getMonth()];
-    var defs=[['mc','Микро-\nтоки','var(--navy)'],['act','Рети-\nноиды','var(--brown)']];
+    var defs=[['act','Рети-\nноиды','var(--brown)']];
     var html='';
     defs.forEach(function(df){
       var plan=0,done=0;
