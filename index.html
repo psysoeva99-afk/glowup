@@ -1008,7 +1008,8 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   }
   // книга, которую нужно дочитать перед курсами
   var CURRENT_BOOK={t:'Феликс Юсупов, мемуары',hint:'дочитать, потом начнутся Гомбрих и Рассел · «Дочитала» в Трекерах'};
-  function bookFirst(st){ if(state.reading.yusupovDone) return st; return Object.assign({},st,{t:CURRENT_BOOK.t,hint:CURRENT_BOOK.hint,c:'var(--olive)'}) }
+  // 21.12: Юсупова бросили — без чувства вины; дальше Гомбрих и Рассел
+  function bookFirst(st){ return st; if(state.reading.yusupovDone) return st; return Object.assign({},st,{t:CURRENT_BOOK.t,hint:CURRENT_BOOK.hint,c:'var(--olive)'}) }
   function readStep(wd,key){ var r=readStepBase(wd,key); return r?bookFirst(r):r }
   function readStepBase(wd,key){
     if(!isWork(wd,key)) return null;
