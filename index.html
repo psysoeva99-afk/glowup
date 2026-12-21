@@ -384,6 +384,8 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
 .hstop .ring .ri{background:transparent;box-shadow:none;width:auto;height:auto;flex-direction:column;display:flex;align-items:center;color:var(--fg)}
 .hstop .ring b{font-size:40px;font-weight:200;line-height:1;letter-spacing:-.04em}
 .hstop .ring small{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.sprint{font-size:12.5px;color:var(--muted);letter-spacing:.01em}.sprint b{color:var(--violet);font-weight:700}.sprint em{font-style:normal;color:#3B9A5A;font-weight:600}
+.floorbtn{align-self:center;border:1px solid var(--glass-b);background:var(--soft);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .focus{display:flex;flex-direction:column;gap:3px;min-width:0}
 .focus .fl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D98326}
 .focus .ft{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
@@ -813,7 +815,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   var ROT=['A','H1','B','H2','C','H3','D','Y'];
   // цикл: старт месячных и длина (по Flo: прошлый цикл с 11 октября, следующие ждём 9 ноября)
   // 30.11: месячные начались 14 ноября, прошлые — 11 октября (по Flo). Длина = среднее по известным циклам + 29 дней (прогноз Flo) как ещё одно наблюдение
-  var CYCLE_BASE=['2026-10-11','2026-11-14'];
+  var CYCLE_BASE=['2026-10-11','2026-11-14','2026-12-14']; // 21.12: месячные начались 14 декабря
   function cycleStarts(){
     var c=state.cycle||{}, l=CYCLE_BASE.concat(c.hist||[]); if(c.start) l.push(c.start);
     l=l.filter(function(k){ return CYCLE_BASE.indexOf(k)>=0||k>'2026-11-30' }); // отметки, сделанные до 30.11, заменены датами, которые Полина назвала 30.11
@@ -841,10 +843,20 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   // больничный: 1–9 декабря 2026 (сообщила 10.12). В эти дни ни работы, ни учёбы, ни тренировок — только минимальный уход и сон
   var SICK=[['2026-12-01','2026-12-09']];
   function isSick(key){ return SICK.some(function(r){ return key>=r[0]&&key<=r[1] }) }
+  // режим «выбило»: только пол — сон, еда, умывание и вечерний уход. Праздники заранее, остальное — кнопкой на «Сегодня»
+  var FLOOR=[['2026-12-31','2027-01-03','праздники']];
+  function floorWhy(key){ if(state.floor&&state.floor[key]) return 'выбило'; for(var i=0;i<FLOOR.length;i++) if(key>=FLOOR[i][0]&&key<=FLOOR[i][1]) return FLOOR[i][2]; return null }
+  function isFloor(key){ return !!floorWhy(key) }
+  function offPlan(key){ return isSick(key)||isFloor(key) }
+  // перезапуск: первый обычный день после больничного или режима «выбило»
+  function isRestart(key){ var y=iso(add(parse(key),-1)); return !offPlan(key)&&offPlan(y) }
+  // спринты по 4 недели: 3 жёсткие + 1 разгрузочная
+  var SPRINT_FROM='2026-12-22';
+  function sprintOf(key){ if(key<SPRINT_FROM) return null; var d=Math.floor((parse(key)-parse(SPRINT_FROM))/864e5), n=Math.floor(d/28), w=Math.floor((d%28)/7)+1; return {n:n+1,w:w,deload:w===4,end:add(parse(SPRINT_FROM),n*28+27)} }
   // перенос тренировок: откуда → куда
   var WK_MOVE={'2026-11-07':'2026-11-06'};
   function workoutFor(key){
-    if(isSick(key)) return null;
+    if(offPlan(key)) return null;
     for(var f in WK_MOVE){ if(WK_MOVE[f]===key) return baseWorkout(f) }
     if(WK_MOVE[key]) return null;
     return baseWorkout(key);
@@ -855,7 +867,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     if(key<WK_START) return null;
     if(key>=WK_FIXED){
       if(WK_DAYS.indexOf(parse(key).getDay())<0) return null;
-      var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0&&!isSick(iso(d))) n++ }
+      var n=0; for(var d=parse(WK_FIXED); iso(d)<key; d=add(d,1)){ if(WK_DAYS.indexOf(d.getDay())>=0&&!offPlan(iso(d))) n++ }
       var before=0; for(var d2=parse(WK_START); iso(d2)<WK_FIXED; d2=add(d2,2)) before++;
       return ROT[(before+n)%ROT.length];
     }
@@ -922,7 +934,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   // дома за неделю: история искусства (90 мин), конспект философии (45 мин), 2 урока «Полиглота» (45 мин).
   // По одному в день. С 1 декабря в день зала тоже один урок, остальное — в свободные дни.
   var WPLAN={};
-  function special(key){ var o=DAYS[key]; return !!o||isSick(key) }
+  function special(key){ var o=DAYS[key]; return !!o||offPlan(key) }
   function weekPlan(mon){
     if(WPLAN[mon]) return WPLAN[mon];
     var days=[], p={}; for(var i=0;i<7;i++){ var k=iso(add(parse(mon),i)); days.push(k); p[k]=[] }
@@ -970,7 +982,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   var ITAD=null;
   function itaDates(){ if(ITAD) return ITAD; var r=[], m=monday(parse(ITA_FROM)), g=0; while(r.length<ITA_N&&g<60){ var p=weekPlan(iso(m)); Object.keys(p).sort().forEach(function(k){ if(p[k].indexOf('it')>=0&&r.length<ITA_N) r.push(k) }); m=add(m,7); g++ } ITAD=r; return r }
   function duoStep(wd,key){
-    if(!key||key<DUO_FROM||isSick(key)) return null;
+    if(!key||key<DUO_FROM||offPlan(key)) return null;
     if(isWork(wd,key)&&!DAYS[key]) return {id:'duo',time:'метро',dur:10,t:'Duolingo: итальянский',hint:'последние 10 минут дороги домой: 1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
     return {id:'duo',time:'днём',dur:10,t:'Duolingo: итальянский',hint:'1–2 урока, серию не прерывать',icon:'chat',c:'var(--green)'};
   }
@@ -1082,6 +1094,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
       if(x.part==='Утро'||/^Утро/.test(x.part||'')){ out.push({part:x.part+' · подъём '+fmtM(wakeAt(key))+(leaveAt(key)!==null?', выход '+fmtM(leaveAt(key)):'')}); return }
       if(x.id&&AM_IDS.indexOf(x.id)>=0){ if(!am){ am={id:'am',time:'утро',dur:0,t:'Утренний уход',icon:'drop',c:'var(--blue)',tall:true,sub:[]}; out.push(am) } am.dur+=x.dur||0; am.sub.push(x); return }
       if(x.id&&PM_IDS.indexOf(x.id)>=0){ if(!pm){ pm={id:'pm',time:lateBack(key)?'после смены':'дома',dur:0,t:'Вечерний уход',icon:'moon',c:'var(--plum)',tall:true,sub:[]}; out.push(pm) } pm.dur+=x.dur||0; pm.sub.push(x); return }
+      if(x.id==='wk'){ var spd=sprintOf(key); if(spd&&spd.deload) x=Object.assign({},x,{hint:'разгрузочная неделя: веса −30%, без рекордов · '+(x.hint||'')}) }
       out.push(x);
     });
     var nk=iso(add(parse(key),1)), nl=leaveAt(nk), bed=bedAt(key), wk=wakeAt(nk), hrs=Math.round((wk+1440-bed)/30)/2;
@@ -1091,7 +1104,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   }
   function stepsRaw(wd,key){
     var s=stepsBase(wd,key); if(!key) return s;
-    if(isSick(key)) return [{part:'Утро'}].concat(s.filter(function(x){ return x.id==='m_clean' }),[{part:'Вечер'}],s.filter(function(x){ return x.id==='e_clean'||x.id==='e_cream' }));
+    if(offPlan(key)) return [{part:'Утро'}].concat(s.filter(function(x){ return x.id==='m_clean' }),[{part:'Вечер'}],s.filter(function(x){ return x.id==='e_clean'||x.id==='e_cream' }));
     if(DAYS[key]) return customDay(wd,key,DAYS[key]);
     var at=s.findIndex(function(x){return x.part==='Вечер'});
     var morning=s.slice(0,at), evening=s.slice(at), mid=[];
@@ -1213,6 +1226,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   function hsLabel(v){ return v>=85?'отлично':v>=70?'хорошо':v>=50?'средне':'слабо' }
   function hsParts(key){
     var r=rec(key), wd=parse(key).getDay(), tk=iso(today), past=key<tk, out={};
+    if(key>tk) return out; // будущий день ещё не оценивается
     // сон — прошлая ночь: отмечен ли «Отбой» накануне
     var yk=iso(add(parse(key),-1));
     if(yk>=(state.start||'2026-11-04')&&!isSick(yk)){ var yr=rec(yk); out.sleep=yr.sleep?(bedAt(yk)-1440+480<=wakeAt(key)+5?92:75):45 }
@@ -1233,15 +1247,19 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     // фокус дня — самая слабая часть
     var lo=ks.slice().sort(function(a,b){ return P[a]-P[b] })[0], f={l:'Фокус дня',t:'Всё идёт хорошо',d:'Продолжай в том же ритме',p:''};
     var nk=iso(add(parse(key),1));
-    if(isSick(key)) f={l:'Больничный',t:'Отдыхай и восстанавливайся',d:'День не учитывается в статистике',p:''};
+    if(isFloor(key)&&!isSick(key)) f={l:'Режим «пол»',t:floorWhy(key)==='праздники'?'Праздники: держим только пол':'Сегодня выбило — это нормально',d:'сон, еда, умывание и вечерний уход. '+(offPlan(iso(add(parse(key),1)))?'Перезапуск — после режима':'Завтра — перезапуск'),p:''};
+    else if(isRestart(key)) f={l:'Перезапуск',t:'Сегодня снова полный план',d:'без «с понедельника» и без двойной нормы — просто обычный день',p:''};
+    else if(isSick(key)) f={l:'Больничный',t:'Отдыхай и восстанавливайся',d:'День не учитывается в статистике',p:''};
     else if(lo==='sleep'||(!lo)){ f={l:'Фокус дня',t:'Уснуть до '+fmtM(bedAt(key)),d:'чтобы выспаться к подъёму в '+fmtM(wakeAt(nk)),p:''} }
     else if(lo==='act'){ var w=effWorkout(key); f={l:'Фокус дня',t:w?WT[w.type].t:'Прогулка 20 минут',d:w?'по плану на сегодня':'день отдыха: лёгкое движение помогает восстановиться',p:''} }
     else if(lo==='food'){ var e=foodEaten(key); f=e[1]<PROT_GOAL?{l:'Фокус дня',t:'Добрать белок',d:'ещё '+Math.round(PROT_GOAL-e[1])+' г: творог, рыба, птица, яйца',p:Math.round(e[1])+' из '+PROT_GOAL+' г'}:e[2]>FAT_GOAL?{l:'Фокус дня',t:'Полегче с жирным',d:'жиров уже '+Math.round(e[2])+' г при норме до '+FAT_GOAL,p:''}:{l:'Фокус дня',t:'Держать калории',d:'до цели '+Math.max(0,KCAL_GOAL-Math.round(e[0]))+' ккал',p:''} }
     else if(lo==='plan'){ var miss=[]; pgDay(key,miss); f={l:'Фокус дня',t:miss.length?'Ещё '+miss.length+' '+plural(miss.length,'дело','дела','дел'):'План выполнен',d:miss.length?miss.slice(0,2).map(function(m){ return m[1] }).join(', '):'можно отдыхать',p:''} }
     var key0=key===iso(today)?'сегодня':sel.getDate()+' '+MSH[sel.getMonth()];
-    box.innerHTML='<div class="hstop"><div class="ring" style="--p:'+sc+'"><div class="ri"><b>'+(ks.length?sc:'—')+'</b><small>Health Score</small></div></div>'+
+    var sp=sprintOf(key), spl=sp?'<div class="sprint"><b>Спринт '+sp.n+'</b> · неделя '+sp.w+' из 4'+(sp.deload?' · <em>разгрузочная</em>':'')+' · финиш '+sp.end.getDate()+' '+MSH[sp.end.getMonth()]+'</div>':'';
+    var fb=key>=iso(today)&&!isSick(key)&&!(floorWhy(key)==='праздники')?'<button class="floorbtn" type="button" id="floorBtn">'+(state.floor&&state.floor[key]?'Вернуть полный план':'Меня выбило сегодня')+'</button>':'';
+    box.innerHTML=spl+'<div class="hstop"><div class="ring" style="--p:'+sc+'"><div class="ri"><b>'+(ks.length?sc:'—')+'</b><small>Health Score</small></div></div>'+
       '<div class="focus"><span class="fl">✦ '+f.l+'</span><span class="ft">'+esc(f.t)+'</span><span class="fd">'+esc(f.d)+'</span>'+(f.p?'<span class="fp">'+f.p+'</span>':'')+'</div></div>'+
-      '<div class="hsparts">'+['sleep','act','food','plan'].map(function(k){ var c=names[k][1], v=P[k]; return '<div style="--c:'+c+'"><span>'+names[k][0]+'</span><b>'+(v===undefined?'—':v)+'</b><em>'+(v===undefined?'нет данных':hsLabel(v))+'</em></div>' }).join('')+'</div>';
+      '<div class="hsparts">'+['sleep','act','food','plan'].map(function(k){ var c=names[k][1], v=P[k]; return '<div style="--c:'+c+'"><span>'+names[k][0]+'</span><b>'+(v===undefined?'—':v)+'</b><em>'+(v===undefined?'нет данных':hsLabel(v))+'</em></div>' }).join('')+'</div>'+fb;
   }
   function renderShift(){
     renderScore();
@@ -1249,6 +1267,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     var box=$('shiftCard'); if(!box) return;
     var key=iso(sel), sc=schedOf(key), man=state.shift[key], o=DAYS[key], c, big, note='', lab='Смена';
     if(isSick(key)){ big='Больничный'; note='1–9 декабря: только отдых и минимальный уход' }
+    else if(false){}
     else if(man&&!(sc&&((man==='off')===!sc.t))){ big=man==='off'?'Выходной':SHN[man].replace('Смена ',''); note='выбрано вручную в «Питании»'; }
     else if(sc&&sc.t){ big=sc.t; note=sc.note }
     else if(sc){ big=sc.note?'Без смены':'Выходной'; note=sc.note }
@@ -1817,6 +1836,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   document.addEventListener('click',function(e){
     var t=e.target.closest('button'); if(!t) return;
     if(t.dataset.view){ go(t.dataset.view); return }
+    if(t.id==='floorBtn'){ state.floor=state.floor||{}; var fk=iso(sel); if(state.floor[fk]) delete state.floor[fk]; else state.floor[fk]=1; WPLAN={}; ITAD=null; persist(); all(); return }
     if(t.id==='wsReload'){ loadSchedule(); return }
     if(t.id==='hOpen'){ openHealth($('hPw').value); return }
     if(t.dataset.hdone){ state.hdone=state.hdone||{}; var hd=t.dataset.hdone; state.hdone[hd]=!state.hdone[hd]; if(!state.hdone[hd]) delete state.hdone[hd]; t.setAttribute('aria-pressed',String(!!state.hdone[hd])); persist(); return }
