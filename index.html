@@ -1855,7 +1855,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     window.scrollTo(0,0);
   }
   function go(v){ try{ location.hash=v }catch(e){} setView(v) }
-  var PRE_DONE={'2026-11-05':['wk'],'2026-11-06':['wk']};
+  var PRE_DONE={'2026-11-05':['wk'],'2026-11-06':['wk'],'2026-12-21':['wk'],'2026-12-23':['wk']};
   function applyPre(){ state.pre=state.pre||{}; Object.keys(PRE_DONE).forEach(function(k){ PRE_DONE[k].forEach(function(id){ var f=k+':'+id; if(state.pre[f]) return; state.pre[f]=1; (state.checks[k]=state.checks[k]||{})[id]=true }) }) }
   function all(){ applyPre(); renderWeek(); renderTimeline(); renderTrackers(); renderReading(); renderFit(); renderArt(); renderPhil(); renderWater(); renderShop(); renderPlan(); renderFood(); renderIta(); renderProgress() }
 
