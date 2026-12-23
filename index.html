@@ -816,7 +816,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     S:{t:'Силовая в зале у дома',dur:50,icon:'dumbbell',gym:1},
     YG:{t:'Йога: хатха для начинающих, Yogaspace',dur:90,icon:'lotus'},
     BX:{t:'Бокс: группа начинающих, «Союз бокса»',dur:75,icon:'dumbbell'}};
-  var WK3='2026-12-22', WK3_DAY={1:'S',3:'YG',5:'BX'};
+  var WK3='2026-12-22', WK3_DAY={1:'S',3:'YG',6:'BX'}; // 23.12: бокс перенесён с пятницы на субботу 11:30
   var WK_OVR={'2026-12-21':'A'}; // 21.12: по понедельникам зал — сходила, ягодицы + задняя поверхность
   var ROT=['A','H1','B','H2','C','H3','D','Y'];
   // цикл: старт месячных и длина (по Flo: прошлый цикл с 11 октября, следующие ждём 9 ноября)
@@ -891,14 +891,14 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
     if(e.type==='P') hint+=' · видео в «Гиде» → «Любимые тренировки»';
     if(e.type==='S') hint+=' · программа из 4–5 упражнений, записывай веса · разминка 10 мин';
     if(e.type==='YG') hint+=' · Пятницкая, 13, стр. 1, 3 этаж (м. Новокузнецкая) · скажи преподавателю, что начинающая';
-    if(e.type==='BX') hint+=' · Угличская, 12, стр. 2 · время группы уточнить в клубе';
+    if(e.type==='BX') hint+=' · Угличская, 12, стр. 2';
     if(e.type==='Y') hint+=' · программа в «Гиде»'+(cyclePhase(key)==='men'?', вариант для месячных':'');
     var time;
     if(w.gym){ var sf=shiftOf(key);
       time=(o&&o.wkTime)?o.wkTime:(weekend||sf==='off'?'13:00':(sf==='e'?'10:00':'15:30'));
       if(o&&o.wkHint) hint+=' · '+o.wkHint; else if(!weekend&&sf==='e') hint+=' · до смены, зал открыт с 9:00'; else if(!weekend&&sf==='m') hint+=' · сразу после смены, вход до 17:00' }
-    else if(e.type==='YG'){ time=shiftOf(key)==='m'?'20:15':'11:00'; if(shiftOf(key)==='e') hint+=' · после занятия трамваем на работу' }
-    else if(e.type==='BX'){ time=shiftOf(key)==='m'?'вечер':'утро' }
+    else if(e.type==='YG'){ time=(key>=WK3)?'11:00':(shiftOf(key)==='m'?'20:15':'11:00'); if(shiftOf(key)==='e') hint+=' · после занятия трамваем на работу' }
+    else if(e.type==='BX'){ time='11:30' }
     else { time=(o&&o.wkTime&&!o.travelMorning)?o.wkTime:(weekend?'13:00':'вечер'); if(o&&o.wkType&&o.wkHint) hint+=' · '+o.wkHint }
     hint='тренировка '+(yrDoneBefore(key)+1)+'/'+YR_GOAL+' · '+hint;
     return {id:'wk',time:time,dur:(o&&o.wkDur)||((w.gym&&!weekend&&e.type==='D')?45:w.dur),t:w.t,hint:hint,icon:w.icon,c:w.gym?'var(--teal)':'var(--green)',tall:w.dur>=40};
@@ -940,7 +940,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   function philStep(wd,key){
     var ti=philFor(key); if(ti===null||ti===-1) return null;
     var name='Тема '+(ti+1)+': '+PHIL[ti][0];
-    if(isWork(wd,key)&&wd!==5) return {id:'ph',time:'метро',dur:50,t:'Философия: лекция',hint:name+' · смотреть или слушать по дороге домой',icon:'book',c:'var(--amber)',tall:true};
+    if(isWork(wd,key)&&wd!==5&&!(wd===3&&key>=WK3&&planFor(key).indexOf('phc')>=0)) return {id:'ph',time:'метро',dur:50,t:'Философия: лекция',hint:name+' · смотреть или слушать по дороге домой',icon:'book',c:'var(--amber)',tall:true};
     return null;
   }
   // ---------- распределение занятий по неделе ----------
@@ -972,11 +972,19 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
       if(k) p[k].push(id); return k;
     }
     var sun=days[6];
+    // 23.12: со спринта — среда после йоги: 2 часа лекций (история искусства + философия)
+    var wed=days[2];
+    if(wed>=WK3&&!special(wed)){
+      var wt=topicFor(wed), wp=philFor(wed);
+      if(wt!==null&&wt>=0) p[wed].push('st');
+      if(wp!==null&&wp>=0) p[wed].push('phc');
+      if(p[wed].length){ free=free.filter(function(k){ return k!==wed }); busy=busy.filter(function(k){ return k!==wed }); gym=gym.filter(function(k){ return k!==wed }) }
+    }
     // история искусства: лучше выходной (нужен экран и 1,5 часа)
     var ti=topicFor(sun); if(ti===null||ti<0) ti=topicFor(days[0]);
-    if(ti!==null&&ti>=0&&!days.some(function(k){ return DAYS[k]&&DAYS[k].art })) place('st',function(k){ var t=topicFor(k); return t!==null&&t>=0 },[6,0,5,3,4,2,1],[6,0,5,4,3,2,1]);
+    if(ti!==null&&ti>=0&&p[wed].indexOf('st')<0&&!days.some(function(k){ return DAYS[k]&&DAYS[k].art })) place('st',function(k){ var t=topicFor(k); return t!==null&&t>=0 },[6,0,5,3,4,2,1],[6,0,5,4,3,2,1]);
     // конспект философии: ближе к концу недели, после лекций в метро
-    place('phc',function(k){ var t=philFor(k); return t!==null&&t>=0 },[0,6,5,4,3,2,1],[0,6,5,4,3,2,1]);
+    if(p[wed].indexOf('phc')<0) place('phc',function(k){ var t=philFor(k); return t!==null&&t>=0 },[0,6,5,4,3,2,1],[0,6,5,4,3,2,1]);
     // «Полиглот»: два урока, разнести по неделе
     var a=place('it',function(k){ return k>=ITA_FROM },[2,1,3,4,0,6,5],[2,1,3,4,0,6,5]);
     if(a){ var aw=wdOf(a), far=[1,2,3,4,5,6,0].sort(function(x,y){ var dx=Math.abs(((x+6)%7)-((aw+6)%7)), dy=Math.abs(((y+6)%7)-((aw+6)%7)); return dy-dx });
@@ -986,6 +994,8 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   function planFor(key){ return weekPlan(iso(monday(parse(key))))[key]||[] }
   function homeTime(key,id){
     var wd=parse(key).getDay(), ids=planFor(key), first=ids.indexOf(id)===0;
+    if(wd===3&&key>=WK3&&(id==='st'||id==='phc')) return first?'12:45':'13:45'; // после йоги 11:00–12:30
+    if(wd===6&&key>=WK3) return first?'14:00':'17:00'; // утром бокс 11:30
     if(wd===0||wd===6) return first?'11:00':'16:00';
     if(shiftOf(key)==='e'){ var e=effWorkout(key); return (e&&WT[e.type].gym)?'12:30':'11:00' } // после зала в 10:00
     return '20:00';
@@ -1006,7 +1016,7 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   }
   function philHomeStep(wd,key){
     if(planFor(key).indexOf('phc')<0) return null;
-    var ti=philFor(key); return {id:'phc',time:homeTime(key,'phc'),dur:45,t:'Философия: конспект и тест',hint:'Тема '+(ti+1)+': '+PHIL[ti][0],icon:'book',c:'var(--amber)',tall:true};
+    var ti=philFor(key), wedL=(wd===3&&key>=WK3); return {id:'phc',time:homeTime(key,'phc'),dur:wedL?60:45,t:wedL?'Философия: лекции, конспект и тест':'Философия: конспект и тест',hint:'Тема '+(ti+1)+': '+PHIL[ti][0]+(wedL?' · второй час после йоги':''),icon:'book',c:'var(--amber)',tall:true};
   }
   // книга, которую нужно дочитать перед курсами
   var CURRENT_BOOK={t:'Феликс Юсупов, мемуары',hint:'дочитать, потом начнутся Гомбрих и Рассел · «Дочитала» в Трекерах'};
@@ -1025,7 +1035,8 @@ h2{font-weight:600;font-size:18px;letter-spacing:-.015em}
   function studyStep(wd,key){
     if(planFor(key).indexOf('st')<0) return null;
     var ti=topicFor(key); if(ti===null||ti===-1) return null;
-    return {id:'st',time:homeTime(key,'st'),dur:90,t:'История искусства',hint:'Тема '+(ti+1)+': '+TOPICS[ti][0]+' · лекции и тест'+(workoutFor(key)!==null?' · лекции по 10–15 мин, можно частями в течение дня':''),icon:'museum',c:'var(--violet)',tall:true};
+    var wedL=(wd===3&&key>=WK3);
+    return {id:'st',time:homeTime(key,'st'),dur:wedL?60:90,t:'История искусства',hint:'Тема '+(ti+1)+': '+TOPICS[ti][0]+' · лекции и тест'+(wedL?' · после йоги, первый час из двух':(workoutFor(key)!==null?' · лекции по 10–15 мин, можно частями в течение дня':'')),icon:'museum',c:'var(--violet)',tall:true};
   }
   function svg(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>' }
 
